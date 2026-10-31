@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>La Comparación y la Red Social - Cuestionario</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-gradient-to-br from-indigo-900 via-slate-900 to-purple-950 text-slate-100 min-h-screen flex flex-col justify-between selection:bg-purple-500 selection:text-white">
+
+    <!-- Header -->
+    <header class="w-full py-6 px-6 border-b border-slate-800/60 backdrop-blur-md bg-slate-900/40 sticky top-0 z-50">
+        <div class="max-w-3xl mx-auto flex items-center justify-between">
+            <div class="flex items-center space-x-3">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-pink-500 to-purple-600 flex items-center justify-center shadow-lg shadow-purple-500/30">
+                    <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 11c0 3.517-1.009 6.799-2.753 9.571m-3.44-2.04l.054-.09A13.916 13.916 0 008 11a4 4 0 118 0c0 1.017-.07 2.019-.203 3m-2.115 6.848l.054-.09m-7.25-10.758a4 4 0 017.38-2.148M15 21a3 3 0 11-6 0m6 0H9"></path>
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="text-lg font-bold tracking-tight bg-gradient-to-r from-white via-slate-200 to-purple-300 bg-clip-text text-transparent">Reflexión 1</h1>
+                    <p class="text-xs text-purple-400 font-medium">La Comparación y la Red Social</p>
+                </div>
+            </div>
+            <div id="progress-indicator" class="text-xs font-semibold px-3 py-1.5 rounded-full bg-slate-800/80 border border-slate-700/60 text-purple-300 shadow-inner">
+                Pregunta <span id="current-q-num">1</span> de 5
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content Container -->
+    <main class="flex-grow flex items-center justify-center px-4 py-12">
+        <div class="w-full max-w-2xl mx-auto">
+
+            <!-- Welcome / Intro Card -->
+            <div id="intro-screen" class="bg-slate-900/80 backdrop-blur-xl border border-slate-800 rounded-3xl p-8 sm:p-10 shadow-2xl transition-all duration-500">
+                <div class="inline-flex items-center space-x-2 px-3 py-1 rounded-full bg-purple-500/10 border border-purple-500/20 text-purple-400 text-xs font-semibold mb-6">
+                    <span>✨ Autoevaluación guiada</span>
+                </div>
+                <h2 class="text-2xl sm:text-3xl font-extrabold text-white mb-4 tracking-tight">Desafía tu perspectiva digital</h2>
+                <p class="text-slate-300 text-sm sm:text-base leading-relaxed mb-8">
+                    Este cuestionario interactivo te invita a reflexionar sobre cómo la presión de las redes sociales, los algoritmos y la búsqueda constante de validación externa impactan tu identidad y bienestar diario.
+                </p>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-8">
+                    <div class="bg-slate-800/50 border border-slate-700/50 rounded-2xl p-4 flex items-start space-x-3">
+                        <div class="p-2 rounded-xl bg-purple-500/20 text-purple-400">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                            </svg>
+                        </div>
+                        <div>
+                            <h4 class="text-sm font-semibold text-white">5 Preguntas Clave</h4>
+                            <p class="text-xs text-slate-400 mt-0.5">Basadas en texto y pasajes bíblicos.</p>
+                        </div>
+                    </div>
+                    <div class="bg-slate-800/50 border border-slate-700/50 rounded-2xl p-4 flex items-start space-x-3">
+                        <div class="p-2 rounded-xl bg-pink-500/20 text-pink-400">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path>
+                            </svg>
+                        </div>
+                        <div>
+                            <h4 class="text-sm font-semibold text-white">Retroalimentación</h4>
+                            <p class="text-xs text-slate-400 mt-0.5">Evaluación inmediata de respuestas.</p>
+                        </div>
+                    </div>
+                </div>
+                <button onclick="startQuiz()" class="w-full py-4 px-8 rounded-2xl bg-gradient-to-r from-purple-600 via-indigo-600 to-pink-600 text-white font-semibold text-base shadow-lg shadow-purple-600/30 hover:shadow-purple-600/50 hover:scale-[1.01] active:scale-[0.99] transition-all duration-200 cursor-pointer">
+                    Comenzar Cuestionario
+                </button>
+            </div>
+
+            <!-- Quiz Card -->
+            <div id="quiz-screen" class="hidden bg-slate-900/80 backdrop-blur-xl border border-slate-800 rounded-3xl p-6 sm:p-10 shadow-2xl transition-all duration-500">
+                <!-- Progress Bar -->
+                <div class="w-full bg-slate-800 h-2 rounded-full mb-8 overflow-hidden">
+                    <div id="progress-bar" class="bg-gradient-to-r from-purple-500 to-pink-500 h-full w-0 transition-all duration-300"></div>
+                </div>
+
+                <!-- Question Text -->
+                <h3 id="question-text" class="text-lg sm:text-xl font-bold text-white mb-6 leading-snug"></h3>
+
+                <!-- Options List -->
+                <div id="options-container" class="space-y-3 mb-8"></div>
+
+                <!-- Next Button -->
+                <div class="flex justify-end">
+                    <button id="next-btn" onclick="nextQuestion()" class="hidden px-6 py-3 rounded-xl bg-purple-600 hover:bg-purple-500 text-white font-semibold text-sm shadow-lg shadow-purple-600/20 transition-all cursor-pointer">
+                        Siguiente pregunta
+                    </button>
+                </div>
+            </div>
+
+            <!-- Results Card -->
+            <div id="results-screen" class="hidden bg-slate-900/80 backdrop-blur-xl border border-slate-800 rounded-3xl p-8 sm:p-10 text-center shadow-2xl transition-all duration-500">
+                <div class="w-20 h-20 bg-gradient-to-tr from-purple-500 to-pink-500 rounded-3xl mx-auto flex items-center justify-center shadow-xl shadow-purple-500/30 mb-6">
+                    <svg class="w-10 h-10 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                    </svg>
+                </div>
+                <h2 class="text-2xl sm:text-3xl font-extrabold text-white mb-2">¡Cuestionario Completado!</h2>
+                <p class="text-slate-300 text-sm sm:text-base mb-6">Has completado la reflexión sobre identidad y redes sociales.</p>
+                <div class="bg-slate-800/60 border border-slate-700/50 rounded-2xl p-6 mb-8 max-w-sm mx-auto">
+                    <span class="text-xs uppercase tracking-wider text-slate-400 font-semibold">Tu Puntuación Final</span>
+                    <div id="score-display" class="text-4xl font-black bg-gradient-to-r from-purple-400 to-pink-400 bg-clip-text text-transparent mt-1">0 / 5</div>
+                </div>
+                <div class="flex flex-col sm:flex-row gap-4 justify-center">
+                    <button onclick="restartQuiz()" class="py-3 px-6 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-white font-semibold text-sm transition-all cursor-pointer">
+                        Repetir Cuestionario
+                    </button>
+                    <button onclick="copyResults()" class="py-3 px-6 rounded-xl bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-500 hover:to-pink-500 text-white font-semibold text-sm shadow-lg shadow-purple-600/30 transition-all cursor-pointer">
+                        Copiar Resultados
+                    </button>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="w-full py-4 text-center text-xs text-slate-500 border-t border-slate-800/40">
+        Reflexión 1: La Comparación y la Red Social • Cuestionario Interactivo
+    </footer>
+
+    <!-- Custom Notification Toast -->
+    <div id="toast" class="fixed bottom-6 right-6 transform translate-y-20 opacity-0 transition-all duration-300 bg-slate-800 border border-slate-700 text-white px-4 py-3 rounded-2xl shadow-2xl flex items-center space-x-2 text-sm z-50">
+        <svg class="w-5 h-5 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+        </svg>
+        <span id="toast-msg">¡Texto copiado al portapapeles!</span>
+    </div>
+
+    <!-- Script Logic -->
+    <script>
+        const questions = [
+            {
+                question: "De acuerdo con el texto y la reflexión sobre la identidad, ¿cómo influye principalmente la búsqueda constante de 'likes' y aprobación en redes sociales en la autopercepción diaria?",
+                options: [
+                    "Fortalece la confianza y autoestima general del individuo.",
+                    "Subordina el valor personal a métricas externas y validación algorítmica.",
+                    "Fomenta una comunidad saludable y libre de comparaciones.",
+                    "Permite descubrir talentos artísticos ocultos."
+                ],
+                correctAnswer: 1
+            },
+            {
+                question: "Tomando como referencia el mensaje implícito en Gálatas 1:10 respecto a buscar la aprobación humana frente a la divina, ¿cuál es el dilema principal que aborda el texto?",
+                options: [
+                    "La tensión entre buscar agradar a los algoritmos y contentar a Dios.",
+                    "La necesidad de crear mejores filtros para fotografías.",
+                    "La importancia de tener más seguidores en internet.",
+                    "El tiempo excesivo que se pasa navegando en las redes."
+                ],
+                correctAnswer: 0
+            },
+            {
+                question: "Según el Salmo 139:13-14, ¿de qué manera se redefine el concepto de identidad frente al diseño algorítmico de las redes sociales?",
+                options: [
+                    "Establece que el valor depende de la cantidad de comentarios recibidos.",
+                    "Indica que somos el producto directo de las tendencias digitales.",
+                    "Establece que el ser humano fue creado con propósito divino e intencional, superando cualquier estándar artificial.",
+                    "Sugiere que la identidad cambia cada vez que se actualiza una aplicación."
+                ],
+                correctAnswer: 2
+            },
+            {
+                question: "¿Qué significado simbólico tienen las 'máscaras' y expectativas sociales mencionadas en la reflexión del documento?",
+                options: [
+                    "Las herramientas de seguridad informática en las aplicaciones.",
+                    "Representan las fachadas idealizadas que las personas construyen en internet para encajar.",
+                    "Los disfraces utilizados en celebraciones tradicionales.",
+                    "Las configuraciones de privacidad en los perfiles digitales."
+                ],
+                correctAnswer: 1
+            },
+            {
+                question: "A partir del análisis integral de la reflexión, ¿cuál es la consecuencia principal de reemplazar la definición divina de la persona por la aprobación algorítmica?",
+                options: [
+                    "Una estabilidad emocional permanente y duradera.",
+                    "Una dependencia frágil de la validación externa que genera constante insatisfacción.",
+                    "Un incremento notable en la productividad laboral y académica.",
+                    "La independencia absoluta de cualquier opinión ajena."
+                ],
+                correctAnswer: 1
+            }
+        ];
+
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let answered = false;
+
+        const introScreen = document.getElementById('intro-screen');
+        const quizScreen = document.getElementById('quiz-screen');
+        const resultsScreen = document.getElementById('results-screen');
+        const questionText = document.getElementById('question-text');
+        const optionsContainer = document.getElementById('options-container');
+        const nextBtn = document.getElementById('next-btn');
+        const progressBar = document.getElementById('progress-bar');
+        const currentQNum = document.getElementById('current-q-num');
+        const scoreDisplay = document.getElementById('score-display');
+        const toast = document.getElementById('toast');
+
+        function startQuiz() {
+            introScreen.classList.add('hidden');
+            quizScreen.classList.remove('hidden');
+            loadQuestion();
+        }
+
+        function loadQuestion() {
+            answered = false;
+            nextBtn.classList.add('hidden');
+            const q = questions[currentQuestionIndex];
+            questionText.textContent = q.question;
+            currentQNum.textContent = currentQuestionIndex + 1;
+            progressBar.style.width = `${((currentQuestionIndex) / questions.length) * 100}%`;
+
+            optionsContainer.innerHTML = '';
+            q.options.forEach((opt, idx) => {
+                const btn = document.createElement('button');
+                btn.className = "w-full text-left p-4 rounded-2xl bg-slate-800/60 border border-slate-700/60 hover:bg-slate-800 hover:border-purple-500/50 text-slate-200 text-sm sm:text-base font-medium transition-all duration-200 flex items-center justify-between group cursor-pointer";
+                btn.innerHTML = `<span>${opt}</span><span class="w-6 h-6 rounded-full border border-slate-600 flex items-center justify-center text-xs group-hover:border-purple-400 group-hover:text-purple-300 ml-3 shrink-0">${String.fromCharCode(65 + idx)}</span>`;
+                btn.onclick = () => selectOption(idx, btn);
+                optionsContainer.appendChild(btn);
+            });
+        }
+
+        function selectOption(selectedIndex, btnElement) {
+            if (answered) return;
+            answered = true;
+
+            const q = questions[currentQuestionIndex];
+            const buttons = optionsContainer.getElementsByTagName('button');
+
+            if (selectedIndex === q.correctAnswer) {
+                score++;
+                btnElement.className = "w-full text-left p-4 rounded-2xl bg-emerald-950/40 border border-emerald-500/60 text-emerald-200 text-sm sm:text-base font-medium flex items-center justify-between transition-all duration-200";
+            } else {
+                btnElement.className = "w-full text-left p-4 rounded-2xl bg-rose-950/40 border border-rose-500/60 text-rose-200 text-sm sm:text-base font-medium flex items-center justify-between transition-all duration-200";
+                // highlight correct
+                buttons[q.correctAnswer].className = "w-full text-left p-4 rounded-2xl bg-emerald-950/40 border border-emerald-500/60 text-emerald-200 text-sm sm:text-base font-medium flex items-center justify-between transition-all duration-200";
+            }
+
+            nextBtn.classList.remove('hidden');
+        }
+
+        function nextQuestion() {
+            currentQuestionIndex++;
+            if (currentQuestionIndex < questions.length) {
+                loadQuestion();
+            } else {
+                showResults();
+            }
+        }
+
+        function showResults() {
+            quizScreen.classList.add('hidden');
+            resultsScreen.classList.remove('hidden');
+            scoreDisplay.textContent = `${score} / ${questions.length}`;
+            progressBar.style.width = `100%`;
+        }
+
+        function restartQuiz() {
+            currentQuestionIndex = 0;
+            score = 0;
+            resultsScreen.classList.add('hidden');
+            introScreen.classList.remove('hidden');
+        }
+
+        function copyResults() {
+            const textToCopy = `¡Completé el cuestionario "La Comparación y la Red Social"! Mi puntuación final fue ${score} de ${questions.length}.`;
+            
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(textToCopy).then(() => {
+                    showToast();
+                }).catch(() => {
+                    fallbackCopy(textToCopy);
+                });
+            } else {
+                fallbackCopy(textToCopy);
+            }
+        }
+
+        function fallbackCopy(text) {
+            const textarea = document.createElement("textarea");
+            textarea.value = text;
+            textarea.style.position = "fixed";
+            document.body.appendChild(textarea);
+            textarea.focus();
+            textarea.select();
+            try {
+                document.execCommand('copy');
+                showToast();
+            } catch (err) {
+                console.error('Error al copiar', err);
+            }
+            document.body.removeChild(textarea);
+        }
+
+        function showToast() {
+            toast.classList.remove('translate-y-20', 'opacity-0');
+            setTimeout(() => {
+                toast.classList.add('translate-y-20', 'opacity-0');
+            }, 3000);
+        }
+    </script>
+</body>
+</html>

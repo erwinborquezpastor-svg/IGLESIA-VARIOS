@@ -1,0 +1,2981 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ACyM Reñaca · Gestión Interna y Consistorio</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+  <!-- Font Awesome para iconografía limpia -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            navy: {
+              850: '#102A43',
+              900: '#0F2C59',
+              950: '#091B3A',
+            },
+            amberbrand: {
+              400: '#FBBF24',
+              500: '#F59E0B',
+              600: '#D97706',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #F8FAFC;
+      color: #0F172A;
+    }
+
+    /* Scrollbar sutil y moderno */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #F1F5F9;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #CBD5E1;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94A3B8;
+    }
+
+    /* Animaciones suaves */
+    .fade-in {
+      animation: fadeIn 0.2s ease-out forwards;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Estilos de impresión para Memoria Anual */
+    @media print {
+      body * {
+        visibility: hidden;
+      }
+      #print-area, #print-area * {
+        visibility: visible;
+      }
+      #print-area {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 100%;
+        background: white !important;
+        color: black !important;
+        padding: 20px !important;
+      }
+      .no-print {
+        display: none !important;
+      }
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-amber-100 selection:text-navy-900">
+
+  <!-- Toast / Notificación flotante (sin alert()) -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- Contenedor principal -->
+  <div class="min-h-screen flex flex-col lg:flex-row">
+
+    <!-- Barra Superior Móvil -->
+    <header class="lg:hidden bg-[#0F2C59] text-white px-4 py-3 flex items-center justify-between sticky top-0 z-30 shadow-md">
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-lg bg-[#D97706] text-[#0F2C59] font-extrabold text-sm flex items-center justify-center shadow-sm tracking-tight">
+          KK
+        </div>
+        <div>
+          <div class="font-bold text-sm leading-tight">ACyM Reñaca</div>
+          <div class="text-[11px] text-blue-200 leading-tight">Alianza Cristiana y Misionera</div>
+        </div>
+      </div>
+      <div class="flex items-center gap-2">
+        <button onclick="openQuickModal()" class="p-2 rounded-lg bg-white/10 hover:bg-white/20 text-amber-300 text-xs font-medium" title="Acceso rápido">
+          <i class="fa-solid fa-plus"></i>
+        </button>
+        <button id="mobile-menu-btn" onclick="toggleSidebar()" class="p-2 rounded-lg bg-white/10 hover:bg-white/20 text-white focus:outline-none" aria-label="Abrir menú">
+          <i class="fa-solid fa-bars text-lg"></i>
+        </button>
+      </div>
+    </header>
+
+    <!-- Backdrop móvil -->
+    <div id="sidebar-backdrop" onclick="toggleSidebar()" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-30 hidden lg:hidden"></div>
+
+    <!-- SIDEBAR IZQUIERDA (Estilo Kingdom Keeper) -->
+    <aside id="sidebar" class="fixed lg:sticky top-0 left-0 z-40 h-screen w-72 bg-[#0F2C59] text-white flex flex-col justify-between transition-transform duration-200 ease-in-out -translate-x-full lg:translate-x-0 shrink-0 shadow-xl lg:shadow-none">
+      
+      <!-- Cabecera del Sidebar -->
+      <div class="p-5 pb-3">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-3 cursor-pointer" onclick="navigate('inicio')">
+            <div class="w-10 h-10 rounded-xl bg-[#D97706] text-[#0F2C59] font-extrabold text-base flex items-center justify-center shadow-inner tracking-tighter shrink-0">
+              ACyM
+            </div>
+            <div>
+              <h1 class="font-bold text-base tracking-tight text-white leading-snug">ACyM Reñaca</h1>
+              <p class="text-xs text-blue-200/90 leading-tight">Alianza Cristiana y Misionera</p>
+            </div>
+          </div>
+          <button onclick="toggleSidebar()" class="lg:hidden text-blue-200 hover:text-white p-1.5">
+            <i class="fa-solid fa-xmark text-lg"></i>
+          </button>
+        </div>
+
+        <!-- Selector rápido de rol / vista en sidebar -->
+        <div class="mt-4 bg-[#102A43] border border-white/10 rounded-xl p-2.5 flex items-center justify-between">
+          <div class="flex items-center gap-2 min-w-0">
+            <div class="w-7 h-7 rounded-full bg-amber-500/20 text-amber-400 flex items-center justify-center text-xs font-bold shrink-0">
+              EB
+            </div>
+            <div class="truncate">
+              <div class="text-xs font-semibold text-white truncate">Pr. Erwin Bórquez C.</div>
+              <div class="text-[10px] text-amber-300/90 truncate">Pastor Titular · Consistorio</div>
+            </div>
+          </div>
+          <span class="w-2 h-2 rounded-full bg-emerald-400 shrink-0" title="Sesión activa"></span>
+        </div>
+      </div>
+
+      <!-- Navegación con 3 Bloques -->
+      <nav class="flex-1 overflow-y-auto px-3 py-2 space-y-5">
+        
+        <!-- BLOQUE 1: REGISTRO -->
+        <div>
+          <div class="px-3 mb-1.5 text-[10px] font-bold uppercase tracking-wider text-blue-300/75">
+            Registro
+          </div>
+          <ul class="space-y-1">
+            <li>
+              <button data-nav="inicio" onclick="navigate('inicio')" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-all">
+                <i class="fa-solid fa-house w-4 text-center"></i>
+                <span>Inicio</span>
+              </button>
+            </li>
+            <li>
+              <button data-nav="membresia" onclick="navigate('membresia')" class="nav-item w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-medium transition-all">
+                <span class="flex items-center gap-3">
+                  <i class="fa-solid fa-people-roof w-4 text-center"></i>
+                  <span>Membresía y familias</span>
+                </span>
+                <span id="badge-membresia" class="text-[11px] px-1.5 py-0.5 rounded-md bg-white/10 text-blue-100 font-semibold">145</span>
+              </button>
+            </li>
+            <li>
+              <button data-nav="liderazgo" onclick="navigate('liderazgo')" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-all">
+                <i class="fa-solid fa-user-tie w-4 text-center"></i>
+                <span>Liderazgo y servidores</span>
+              </button>
+            </li>
+            <li>
+              <button data-nav="discipulado" onclick="navigate('discipulado')" class="nav-item w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-medium transition-all">
+                <span class="flex items-center gap-3">
+                  <i class="fa-solid fa-water w-4 text-center"></i>
+                  <span>Discipulado y bautismos</span>
+                </span>
+                <span id="badge-discipulado" class="text-[11px] px-1.5 py-0.5 rounded-md bg-amber-500/20 text-amber-300 font-semibold">6</span>
+              </button>
+            </li>
+          </ul>
+        </div>
+
+        <!-- BLOQUE 2: TRABAJO DEL CONSISTORIO -->
+        <div>
+          <div class="px-3 mb-1.5 text-[10px] font-bold uppercase tracking-wider text-blue-300/75">
+            Trabajo del Consistorio
+          </div>
+          <ul class="space-y-1">
+            <li>
+              <button data-nav="consistorio" onclick="navigate('consistorio')" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-all">
+                <i class="fa-solid fa-users-gear w-4 text-center"></i>
+                <span>Consistorio y directiva</span>
+              </button>
+            </li>
+            <li>
+              <button data-nav="acuerdos" onclick="navigate('acuerdos')" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-all">
+                <i class="fa-solid fa-file-signature w-4 text-center"></i>
+                <span>Acuerdos del Consistorio</span>
+              </button>
+            </li>
+            <li>
+              <button data-nav="actividades" onclick="navigate('actividades')" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-all">
+                <i class="fa-solid fa-calendar-days w-4 text-center"></i>
+                <span>Actividades y calendario</span>
+              </button>
+            </li>
+            <li>
+              <button data-nav="tesoreria" onclick="navigate('tesoreria')" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-all">
+                <i class="fa-solid fa-hand-holding-heart w-4 text-center"></i>
+                <span>Tesorería y ayuda social</span>
+              </button>
+            </li>
+          </ul>
+        </div>
+
+        <!-- BLOQUE 3: ÁREAS Y MINISTERIOS -->
+        <div>
+          <div class="px-3 mb-1.5 text-[10px] font-bold uppercase tracking-wider text-blue-300/75">
+            Áreas y Ministerios
+          </div>
+          <ul class="space-y-1">
+            <li>
+              <button data-nav="educacion" onclick="navigate('educacion')" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-all">
+                <i class="fa-solid fa-book-bible w-4 text-center"></i>
+                <span>Educación Cristiana</span>
+              </button>
+            </li>
+            <li>
+              <button data-nav="redes" onclick="navigate('redes')" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-all">
+                <i class="fa-solid fa-bullhorn w-4 text-center"></i>
+                <span>Comunicaciones y redes</span>
+              </button>
+            </li>
+          </ul>
+        </div>
+
+      </nav>
+
+      <!-- Pie del Sidebar -->
+      <div class="p-4 border-t border-white/10 bg-[#091B3A]/60">
+        <div class="flex items-center justify-between mb-2">
+          <span class="text-[11px] font-semibold text-amber-400 flex items-center gap-1.5">
+            <i class="fa-solid fa-lock text-[10px]"></i> Acceso del Consistorio
+          </span>
+          <button onclick="resetDemoData()" class="text-[10px] text-blue-300 hover:text-white underline" title="Restaurar datos de demostración">
+            Restaurar demo
+          </button>
+        </div>
+        <p class="text-[11px] text-blue-200/80 leading-relaxed">
+          Solo integrantes del Consistorio y líderes autorizados entran con su cuenta. Modelo <span class="text-white font-medium">Kingdom Keeper</span> · V Región.
+        </p>
+      </div>
+    </aside>
+
+    <!-- ÁREA DE CONTENIDO PRINCIPAL -->
+    <main class="flex-1 min-w-0 flex flex-col">
+      <!-- Contenedor dinámico donde se renderiza cada módulo -->
+      <div id="app-content" class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+        <!-- Renderizado vía JavaScript -->
+      </div>
+
+      <!-- Footer discreto institucional -->
+      <footer class="border-t border-slate-200 bg-white/70 py-4 px-6 text-xs text-slate-500 flex flex-col sm:flex-row items-center justify-between gap-2 no-print">
+        <div>
+          <span class="font-semibold text-slate-700">Iglesia Alianza Cristiana y Misionera de Reñaca</span> · Distrito Metropolitano (V Región, Viña del Mar)
+        </div>
+        <div class="flex items-center gap-3">
+          <span>Pastor Titular: <strong class="text-slate-700">Pr. Erwin Bórquez Cea</strong></span>
+          <span class="text-slate-300">|</span>
+          <span class="text-amber-700 font-medium">Plataforma de Gestión Local</span>
+        </div>
+      </footer>
+    </main>
+
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- PANEL LATERAL DESLIZANTE (DRAWER) PARA FICHAS DETALLADAS              -->
+  <!-- ===================================================================== -->
+  <div id="drawer-overlay" onclick="closeDrawer()" class="fixed inset-0 bg-slate-900/40 backdrop-blur-xs z-40 hidden transition-opacity"></div>
+  <aside id="detail-drawer" class="fixed top-0 right-0 z-50 h-full w-full max-w-lg bg-white shadow-2xl border-l border-slate-200 transform translate-x-full transition-transform duration-200 ease-out flex flex-col">
+    <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between bg-slate-50/80">
+      <div>
+        <span id="drawer-subtitle" class="text-[11px] font-bold uppercase tracking-wider text-amber-700">Ficha Detallada</span>
+        <h3 id="drawer-title" class="text-lg font-bold text-slate-900">Detalle</h3>
+      </div>
+      <button onclick="closeDrawer()" class="w-8 h-8 rounded-lg border border-slate-200 bg-white text-slate-500 hover:text-slate-800 hover:bg-slate-100 flex items-center justify-center transition">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+    </div>
+    <div id="drawer-body" class="flex-1 overflow-y-auto p-6 space-y-5">
+      <!-- Contenido dinámico -->
+    </div>
+  </aside>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL GENÉRICO PARA REGISTROS EN TIEMPO REAL                          -->
+  <!-- ===================================================================== -->
+  <div id="modal-overlay" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+    <div id="modal-box" class="bg-white rounded-2xl border border-slate-200 shadow-2xl w-full max-w-lg overflow-hidden fade-in">
+      <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between bg-[#0F2C59] text-white">
+        <h3 id="modal-title" class="font-bold text-base">Nuevo Registro</h3>
+        <button onclick="closeModal()" class="text-blue-200 hover:text-white p-1">
+          <i class="fa-solid fa-xmark text-lg"></i>
+        </button>
+      </div>
+      <div id="modal-body" class="p-6 max-h-[80vh] overflow-y-auto">
+        <!-- Formulario dinámico -->
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- LÓGICA Y DATOS DE LA APLICACIÓN (100% EN NAVEGADOR)                   -->
+  <!-- ===================================================================== -->
+  <script>
+    // =========================================================================
+    // 1. ESTADO GLOBAL Y DATOS INICIALES REALISTAS (ACYM REÑACA)
+    // =========================================================================
+    const INITIAL_DATA = {
+      currentTab: 'inicio',
+      
+      // KPIs base adicionales (para reflejar congregación completa + fichas detalladas)
+      baseExtraMembers: 133, // 12 fichas detalladas + 133 = 145 miembros activos
+      totalFamilies: 52,
+
+      // Sectores / Grupos de Hogar de Reñaca y alrededores
+      sectors: [
+        {
+          id: 'sec-1',
+          name: 'Reñaca Alto',
+          zone: 'Sector Norte · Viña del Mar',
+          leader: 'Diác. Rodrigo Valenzuela y Hna. Marcela Soto',
+          meetingDay: 'Miércoles 20:00 hrs',
+          membersCount: 38,
+          familiesCount: 14,
+          status: 'Activo',
+          notes: 'Grupo familiar consolidado con enfoque en matrimonios jóvenes y oración intercesora.'
+        },
+        {
+          id: 'sec-2',
+          name: 'Jardín del Mar',
+          zone: 'Sector Costero · Reñaca',
+          leader: 'Anc. Patricio Morales y Hna. Carmen Gloria Ruiz',
+          meetingDay: 'Jueves 19:45 hrs',
+          membersCount: 34,
+          familiesCount: 12,
+          status: 'Activo',
+          notes: 'Cercano al templo central. Alta participación de adultos mayores y familias históricas.'
+        },
+        {
+          id: 'sec-3',
+          name: 'Gómez Carreño',
+          zone: 'Sector Oriente · Viña del Mar',
+          leader: 'Hno. Sebastián Contreras',
+          meetingDay: 'Viernes 20:00 hrs',
+          membersCount: 29,
+          familiesCount: 10,
+          status: 'Activo',
+          notes: 'Crecimiento sostenido de visitas nuevas durante el segundo semestre 2026.'
+        },
+        {
+          id: 'sec-4',
+          name: 'Concón / Bosques de Montemar',
+          zone: 'Sector Norte Costero',
+          leader: 'Pr. Erwin Bórquez Cea (Acompañamiento directo)',
+          meetingDay: 'Miércoles 19:30 hrs',
+          membersCount: 26,
+          familiesCount: 9,
+          status: 'En expansión',
+          notes: 'Punto estratégico de alcance familiar; 3 matrimonios en discipulado.'
+        },
+        {
+          id: 'sec-5',
+          name: 'Viña Centro / Miraflores',
+          zone: 'Sector Sur · Viña del Mar',
+          leader: 'Diác. Claudia Herrera',
+          meetingDay: 'Jueves 20:00 hrs',
+          membersCount: 18,
+          familiesCount: 7,
+          status: 'Requiere apoyo',
+          notes: 'Se busca co-líder para fortalecer las visitas pastorales en Miraflores.'
+        }
+      ],
+
+      // Pendientes de Seguimiento Pastoral (Dashboard)
+      followUps: [
+        {
+          id: 'fu-1',
+          title: 'Familia Muñoz – Vargas (Jardín del Mar)',
+          type: 'Visita pastoral',
+          detail: 'Asisten hace 4 domingos. Solicitaron visita del Pr. Erwin Bórquez para conocer la visión aliancista.',
+          priority: 'Alta',
+          targetTab: 'membresia'
+        },
+        {
+          id: 'fu-2',
+          title: '6 candidatos listos para entrevista de bautismo',
+          type: 'Discipulado',
+          detail: 'Completaron el módulo Fundamentos de la Fe. Agendar entrevista con el Consistorio antes del Culto de Aniversario.',
+          priority: 'Media',
+          targetTab: 'discipulado'
+        },
+        {
+          id: 'fu-3',
+          title: 'Hna. Elena Sepúlveda (Reñaca Alto)',
+          type: 'Acompañamiento salud',
+          detail: 'Post-operatorio reciente. Diaconía coordinó apoyo semanal y oración.',
+          priority: 'Alta',
+          targetTab: 'tesoreria'
+        },
+        {
+          id: 'fu-4',
+          title: 'Actualización fichas Escuela Dominical 2027',
+          type: 'Educación Cristiana',
+          detail: 'Confirmar maestros de Párvulos y Juveniles para el primer semestre 2027.',
+          priority: 'Normal',
+          targetTab: 'educacion'
+        }
+      ],
+
+      // Membresía (Fichas detalladas)
+      members: [
+        {
+          id: 'm-1',
+          name: 'Patricio Morales Garrido',
+          family: 'Familia Morales Ruiz',
+          sector: 'Jardín del Mar',
+          ministry: 'Consistorio / Anciano',
+          status: 'Plena comunión',
+          phone: '+56 9 8412 3390',
+          email: 'pmorales.renaca@gmail.com',
+          address: 'Av. Jardín del Mar 420, Reñaca, Viña del Mar',
+          baptismDate: '14 de noviembre de 1998',
+          joinDate: 'Enero de 2002',
+          bio: 'Anciano gobernante de la congregación. Lidera el grupo de hogar de Jardín del Mar y apoya la coordinación de Santa Cena.',
+          history: [
+            { date: 'Marzo 2025', note: 'Reelecto como Anciano en Asamblea Congregacional.' },
+            { date: 'Agosto 2026', note: 'Representante laico en Jornada Distrital V Región.' }
+          ]
+        },
+        {
+          id: 'm-2',
+          name: 'Carmen Gloria Ruiz',
+          family: 'Familia Morales Ruiz',
+          sector: 'Jardín del Mar',
+          ministry: 'Educación Cristiana',
+          status: 'Plena comunión',
+          phone: '+56 9 8412 3391',
+          email: 'cgruiz.edu@gmail.com',
+          address: 'Av. Jardín del Mar 420, Reñaca, Viña del Mar',
+          baptismDate: '14 de noviembre de 1998',
+          joinDate: 'Enero de 2002',
+          bio: 'Encargada de Educación Cristiana y Escuela Dominical. Coordina la malla de discipulado local.',
+          history: [
+            { date: 'Mayo 2026', note: 'Asistió a 1ª Jornada de Reflexión Distrital (Pr. Claudio Colombo).' },
+            { date: 'Agosto 2026', note: 'Organizó capacitación interna para maestros de niños.' }
+          ]
+        },
+        {
+          id: 'm-3',
+          name: 'Rodrigo Valenzuela Peña',
+          family: 'Familia Valenzuela Soto',
+          sector: 'Reñaca Alto',
+          ministry: 'Diaconía / Ayuda Social',
+          status: 'Plena comunión',
+          phone: '+56 9 9234 7712',
+          email: 'rvalenzuela.vina@gmail.com',
+          address: 'Calle Los Sargazos 1180, Reñaca Alto',
+          baptismDate: '22 de octubre de 2011',
+          joinDate: 'Marzo de 2012',
+          bio: 'Presidente del cuerpo de diáconos. Administra la canasta solidaria y el mantenimiento del templo.',
+          history: [
+            { date: 'Junio 2026', note: 'Coordinó campaña de invierno para 6 familias de Reñaca Alto.' }
+          ]
+        },
+        {
+          id: 'm-4',
+          name: 'Marcela Soto Castro',
+          family: 'Familia Valenzuela Soto',
+          sector: 'Reñaca Alto',
+          ministry: 'Alabanza y Adoración',
+          status: 'Plena comunión',
+          phone: '+56 9 9120 4588',
+          email: 'marcela.soto.c@gmail.com',
+          address: 'Calle Los Sargazos 1180, Reñaca Alto',
+          baptismDate: '22 de octubre de 2011',
+          joinDate: 'Marzo de 2012',
+          bio: 'Directora del equipo de alabanza dominical y pianista.',
+          history: [
+            { date: 'Octubre 2026', note: 'Participación musical en Culto Unido Distrital.' }
+          ]
+        },
+        {
+          id: 'm-5',
+          name: 'Camila Fernanda Reyes',
+          family: 'Familia Reyes Ortiz',
+          sector: 'Concón / Bosques de Montemar',
+          ministry: 'Juveniles e Intermedios',
+          status: 'Plena comunión',
+          phone: '+56 9 7654 1120',
+          email: 'cami.reyes@gmail.com',
+          address: 'Av. Blanca Estela 1920, Concón',
+          baptismDate: '19 de noviembre de 2017',
+          joinDate: 'Noviembre de 2017',
+          bio: 'Líder del ministerio juvenil "Roca Viva". Profesora de enseñanza media.',
+          history: [
+            { date: 'Julio 2026', note: 'Dirigió retiro de invierno juvenil en Olmué con 22 jóvenes.' }
+          ]
+        },
+        {
+          id: 'm-6',
+          name: 'Matías Ignacio Muñoz',
+          family: 'Familia Muñoz Vargas',
+          sector: 'Jardín del Mar',
+          ministry: 'En integración',
+          status: 'Visita frecuente',
+          phone: '+56 9 6543 8890',
+          email: 'matias.munoz.v@gmail.com',
+          address: 'Las Golondrinas 315, Reñaca',
+          baptismDate: 'Pendiente',
+          joinDate: 'Octubre de 2026',
+          bio: 'Llegó junto a su esposa e hijo de 6 años tras mudarse desde Santiago. Muy interesado en integrarse al grupo de hogar.',
+          history: [
+            { date: '15 de noviembre de 2026', note: 'Bienvenida formal en culto dominical.' }
+          ]
+        },
+        {
+          id: 'm-7',
+          name: 'Daniela Paz Vargas',
+          family: 'Familia Muñoz Vargas',
+          sector: 'Jardín del Mar',
+          ministry: 'En integración',
+          status: 'Visita frecuente',
+          phone: '+56 9 6543 8891',
+          email: 'dani.vargas@gmail.com',
+          address: 'Las Golondrinas 315, Reñaca',
+          baptismDate: 'Pendiente',
+          joinDate: 'Octubre de 2026',
+          bio: 'Participa activamente junto a su hijo en la clase de Primarios de Escuela Dominical.',
+          history: [
+            { date: '22 de noviembre de 2026', note: 'Solicitó información sobre clases de discipulado.' }
+          ]
+        },
+        {
+          id: 'm-8',
+          name: 'Sebastián Contreras Díaz',
+          family: 'Familia Contreras Alarcón',
+          sector: 'Gómez Carreño',
+          ministry: 'Misiones y Evangelismo',
+          status: 'Plena comunión',
+          phone: '+56 9 8877 2211',
+          email: 'seba.contreras@gmail.com',
+          address: '19 Norte 1450, Gómez Carreño, Viña del Mar',
+          baptismDate: '05 de abril de 2015',
+          joinDate: 'Abril de 2015',
+          bio: 'Encargado de Misiones locales y enlace con la Red de Misiones del Distrito Metropolitano.',
+          history: [
+            { date: 'Septiembre 2026', note: 'Coordinó Mes de las Misiones en ACyM Reñaca.' }
+          ]
+        },
+        {
+          id: 'm-9',
+          name: 'Sofía Valentina Arancibia',
+          family: 'Familia Arancibia',
+          sector: 'Reñaca Alto',
+          ministry: 'Comunicaciones',
+          status: 'En preparación',
+          phone: '+56 9 5432 1098',
+          email: 'sofia.arancibia@gmail.com',
+          address: 'El Belloto 890, Reñaca Alto',
+          baptismDate: 'En curso (Est. Dic 2026)',
+          joinDate: 'Abril de 2026',
+          bio: 'Estudiante de diseño gráfico. Apoya en proyección dominical y redes sociales mientras cursa discipulado bautismal.',
+          history: [
+            { date: 'Agosto 2026', note: 'Inició clases de Fundamentos de la Fe.' }
+          ]
+        },
+        {
+          id: 'm-10',
+          name: 'Héctor Manuel Riquelme',
+          family: 'Familia Riquelme Torres',
+          sector: 'Viña Centro / Miraflores',
+          ministry: 'Ujieres y Recepción',
+          status: 'Plena comunión',
+          phone: '+56 9 7788 9900',
+          email: 'hriquelme@gmail.com',
+          address: 'Av. Libertad 940, Viña del Mar',
+          baptismDate: '12 de diciembre de 2008',
+          joinDate: 'Enero de 2009',
+          bio: 'Coordina el equipo de recepción dominical y bienvenida a visitas.',
+          history: [
+            { date: 'Enero 2026', note: 'Asumió coordinación general de ujieres.' }
+          ]
+        },
+        {
+          id: 'm-11',
+          name: 'Javiera Ignacia Pinto',
+          family: 'Familia Pinto Lagos',
+          sector: 'Concón / Bosques de Montemar',
+          ministry: 'Escuela Dominical',
+          status: 'En preparación',
+          phone: '+56 9 6123 4455',
+          email: 'javi.pinto@gmail.com',
+          address: 'Calle Las Pelargonias 210, Concón',
+          baptismDate: 'En curso (Est. Dic 2026)',
+          joinDate: 'Mayo de 2026',
+          bio: 'Educadora de párvulos. Apoya como ayudante en sala cuna y párvulos.',
+          history: [
+            { date: 'Septiembre 2026', note: 'Completó nivel 1 de discipulado.' }
+          ]
+        },
+        {
+          id: 'm-12',
+          name: 'Claudia Andrea Herrera',
+          family: 'Familia Herrera',
+          sector: 'Viña Centro / Miraflores',
+          ministry: 'Tesorería / Finanzas',
+          status: 'Plena comunión',
+          phone: '+56 9 9345 6789',
+          email: 'tesoreria.acymrenaca@gmail.com',
+          address: 'Los Castaños 512, Miraflores, Viña del Mar',
+          baptismDate: '03 de noviembre de 2013',
+          joinDate: 'Febrero de 2014',
+          bio: 'Contadora auditora. Tesorera oficial del Consistorio ACyM Reñaca.',
+          history: [
+            { date: 'Marzo 2025', note: 'Electa Tesorera del Consistorio.' }
+          ]
+        }
+      ],
+
+      // Liderazgo y Servidores (Encabezado por Pr. Erwin Bórquez Cea)
+      leaders: [
+        {
+          id: 'l-1',
+          name: 'Pr. Erwin Bórquez Cea',
+          role: 'Pastor Titular · Presidente del Consistorio',
+          area: 'Dirección Pastoral, Predicación y Enseñanza',
+          status: 'Pastor Ordenado',
+          since: '2019 en ACyM Reñaca',
+          districtRole: 'Vicepresidente del Comité de Distrito Metropolitano ACyM (a cargo de procesos de ordenación y pastores administrativos)',
+          phone: '+56 9 9876 5432',
+          email: 'pastor.erwin@acymrenaca.cl',
+          trajectory: [
+            'Pastor Titular Iglesia ACyM de Reñaca (2019 – Presente)',
+            'Vicepresidente Comité de Distrito Metropolitano ACyM (Período actual)',
+            'Pastor Administrativo acompañante en procesos de ordenación distrital'
+          ]
+        },
+        {
+          id: 'l-2',
+          name: 'Anc. Patricio Morales Garrido',
+          role: 'Anciano Gobernante · Secretario del Consistorio',
+          area: 'Cuidado Pastoral y Actas del Consistorio',
+          status: 'Ordenado Local',
+          since: '2016',
+          districtRole: 'Delegado oficial de la iglesia ante la Convención Distrital',
+          phone: '+56 9 8412 3390',
+          email: 'pmorales.renaca@gmail.com',
+          trajectory: [
+            'Secretario del Consistorio ACyM Reñaca (2023 – Presente)',
+            'Líder Grupo de Hogar Jardín del Mar'
+          ]
+        },
+        {
+          id: 'l-3',
+          name: 'Hna. Claudia Andrea Herrera',
+          role: 'Tesorera del Consistorio',
+          area: 'Administración Financiera y Ayuda Social',
+          status: 'En ejercicio',
+          since: '2021',
+          districtRole: 'Enlace administrativo con Tesorería Distrital',
+          phone: '+56 9 9345 6789',
+          email: 'tesoreria.acymrenaca@gmail.com',
+          trajectory: [
+            'Tesorera Consistorio ACyM Reñaca (2021 – Presente)',
+            'Coordinadora Grupo de Hogar Viña Centro'
+          ]
+        },
+        {
+          id: 'l-4',
+          name: 'Hna. Carmen Gloria Ruiz',
+          role: 'Encargada de Educación Cristiana',
+          area: 'Escuela Dominical y Discipulado',
+          status: 'En ejercicio',
+          since: '2020',
+          districtRole: 'Coordinadora local ante el Área de Educación Cristiana Dismet',
+          phone: '+56 9 8412 3391',
+          email: 'cgruiz.edu@gmail.com',
+          trajectory: [
+            'Directora Escuela Dominical y Cursos Bíblicos (2020 – Presente)'
+          ]
+        },
+        {
+          id: 'l-5',
+          name: 'Diác. Rodrigo Valenzuela Peña',
+          role: 'Presidente Junta de Diáconos',
+          area: 'Diaconía, Templo y Acción Social',
+          status: 'En ejercicio',
+          since: '2022',
+          districtRole: 'N/A',
+          phone: '+56 9 9234 7712',
+          email: 'rvalenzuela.vina@gmail.com',
+          trajectory: [
+            'Presidente Diáconos y Mantención Templo Reñaca (2022 – Presente)'
+          ]
+        },
+        {
+          id: 'l-6',
+          name: 'Hna. Camila Fernanda Reyes',
+          role: 'Líder Ministerio Juvenil e Intermedios',
+          area: 'Jóvenes "Roca Viva" y Campamentos',
+          status: 'En ejercicio',
+          since: '2023',
+          districtRole: 'Enlace Juventud V Región',
+          phone: '+56 9 7654 1120',
+          email: 'cami.reyes@gmail.com',
+          trajectory: [
+            'Líder Ministerio Juvenil ACyM Reñaca (2023 – Presente)'
+          ]
+        },
+        {
+          id: 'l-7',
+          name: 'Hno. Sebastián Contreras Díaz',
+          role: 'Encargado de Misiones y Evangelismo',
+          area: 'Red de Misiones y Grupos de Hogar',
+          status: 'En ejercicio',
+          since: '2024',
+          districtRole: 'Enlace Red de Misiones Dismet',
+          phone: '+56 9 8877 2211',
+          email: 'seba.contreras@gmail.com',
+          trajectory: [
+            'Encargado de Misiones ACyM Reñaca (2024 – Presente)'
+          ]
+        }
+      ],
+
+      // Discipulado y Bautismos
+      discipleship: [
+        {
+          id: 'd-1',
+          name: 'Sofía Valentina Arancibia',
+          sector: 'Reñaca Alto',
+          stage: 'Listo para Bautismo',
+          timeInStage: '4 meses',
+          mentor: 'Hna. Carmen Gloria Ruiz',
+          lastReport: '15 de noviembre de 2026',
+          notes: 'Completó las 12 lecciones de Fundamentos de la Fe. Testimonio escrito aprobado.'
+        },
+        {
+          id: 'd-2',
+          name: 'Javiera Ignacia Pinto',
+          sector: 'Concón / Bosques de Montemar',
+          stage: 'Listo para Bautismo',
+          timeInStage: '4 meses',
+          mentor: 'Pr. Erwin Bórquez Cea',
+          lastReport: '18 de noviembre de 2026',
+          notes: 'Excelente asistencia y compromiso en Escuela Dominical.'
+        },
+        {
+          id: 'd-3',
+          name: 'Felipe Andrés Gómez',
+          sector: 'Gómez Carreño',
+          stage: 'Entrevista Pastoral',
+          timeInStage: '3 meses',
+          mentor: 'Anc. Patricio Morales',
+          lastReport: '10 de noviembre de 2026',
+          notes: 'Agendada entrevista con Pr. Erwin Bórquez para el domingo 13 de diciembre.'
+        },
+        {
+          id: 'd-4',
+          name: 'Constanza Belén Leiva',
+          sector: 'Gómez Carreño',
+          stage: 'Entrevista Pastoral',
+          timeInStage: '3 meses',
+          mentor: 'Hna. Marcela Soto',
+          lastReport: '10 de noviembre de 2026',
+          notes: 'Pendiente última sesión de revisión doctrinal.'
+        },
+        {
+          id: 'd-5',
+          name: 'Matías Ignacio Muñoz',
+          sector: 'Jardín del Mar',
+          stage: 'Clases de Fundamentos',
+          timeInStage: '1 mes',
+          mentor: 'Pr. Erwin Bórquez Cea',
+          lastReport: '28 de noviembre de 2026',
+          notes: 'En proceso de traslado de membresía desde congregación en Santiago.'
+        },
+        {
+          id: 'd-6',
+          name: 'Daniela Paz Vargas',
+          sector: 'Jardín del Mar',
+          stage: 'Clases de Fundamentos',
+          timeInStage: '1 mes',
+          mentor: 'Hna. Carmen Gloria Ruiz',
+          lastReport: '28 de noviembre de 2026',
+          notes: 'Cursando módulo inicial junto a su esposo.'
+        }
+      ],
+
+      // Consistorio y Directiva
+      consistory: [
+        {
+          role: 'PASTOR PRESIDENTE',
+          name: 'Pr. Erwin Bórquez Cea',
+          sector: 'Pastor Titular · Reñaca',
+          responsibility: 'Preside el Consistorio, dirige la visión pastoral, ordenanzas y supervisión espiritual de la congregación.',
+          permissions: 'Acceso total · Administración general'
+        },
+        {
+          role: 'SECRETARIO DEL CONSISTORIO',
+          name: 'Anc. Patricio Morales Garrido',
+          sector: 'Jardín del Mar',
+          responsibility: 'Lleva el libro de actas, acuerdos oficiales, registro de membresía y correspondencia con el Distrito.',
+          permissions: 'Edición de acuerdos, actas y membresía'
+        },
+        {
+          role: 'TESORERA OFICIAL',
+          name: 'Hna. Claudia Andrea Herrera',
+          sector: 'Viña Centro / Miraflores',
+          responsibility: 'Registra las ayudas sociales, aportes solidarios, envíos misioneros y rendición mensual al Consistorio.',
+          permissions: 'Gestión de Tesorería y Ayuda Social'
+        },
+        {
+          role: '1ER CONSEJERO · DIACONÍA',
+          name: 'Diác. Rodrigo Valenzuela Peña',
+          sector: 'Reñaca Alto',
+          responsibility: 'Coordina la ayuda material a familias necesitadas, infraestructura del templo y logística de eventos.',
+          permissions: 'Consulta general y registro de diaconía'
+        },
+        {
+          role: '2ª CONSEJERA · EDUCACIÓN CRISTIANA',
+          name: 'Hna. Carmen Gloria Ruiz',
+          sector: 'Jardín del Mar',
+          responsibility: 'Dirige la Escuela Dominical, cursos de discipulado y capacitación de maestros locales.',
+          permissions: 'Gestión de Educación Cristiana'
+        },
+        {
+          role: '3ER CONSEJERO · MISIONES',
+          name: 'Hno. Sebastián Contreras Díaz',
+          sector: 'Gómez Carreño',
+          responsibility: 'Promueve la obra misionera nacional e internacional y acompaña los grupos de hogar.',
+          permissions: 'Consulta general y seguimiento de sectores'
+        }
+      ],
+
+      // Acuerdos del Consistorio
+      agreements: [
+        {
+          id: 'ac-1',
+          date: '18 de noviembre de 2026',
+          year: '2026',
+          category: 'Membresía',
+          text: 'Aprobar la fecha del Culto de Bautismos y Recepción de Nuevos Miembros para el domingo 20 de diciembre de 2026, previa entrevista pastoral con los 6 candidatos en preparación.'
+        },
+        {
+          id: 'ac-2',
+          date: '21 de octubre de 2026',
+          year: '2026',
+          category: 'Ayuda Social / Diaconía',
+          text: 'Aprobar un aporte solidario de $250.000 desde el fondo de Diaconía para apoyar los gastos médicos y de recuperación de la Hna. Elena Sepúlveda (Sector Reñaca Alto).'
+        },
+        {
+          id: 'ac-3',
+          date: '16 de septiembre de 2026',
+          year: '2026',
+          category: 'Actividades',
+          text: 'Confirmar la participación de una delegación de 18 hermanos de ACyM Reñaca en el Culto Unido Distrital del 17 de octubre y coordinar movilización compartida desde el templo.'
+        },
+        {
+          id: 'ac-4',
+          date: '19 de agosto de 2026',
+          year: '2026',
+          category: 'Infraestructura',
+          text: 'Autorizar la mantención preventiva de techumbre, canaletas y pintura exterior del salón de Escuela Dominical antes de la celebración del Aniversario de la iglesia.'
+        },
+        {
+          id: 'ac-5',
+          date: '15 de julio de 2026',
+          year: '2026',
+          category: 'Educación Cristiana',
+          text: 'Respaldar el inicio del curso "Conociendo nuestra Biblia - Nivel 1" para nuevos creyentes y facilitar las dependencias del templo los días sábado por la mañana.'
+        },
+        {
+          id: 'ac-6',
+          date: '12 de noviembre de 2025',
+          year: '2025',
+          category: 'Actividades',
+          text: 'Aprobar el calendario anual 2026 de la congregación incluyendo Campamento Familiar de verano, Mes de la Familia y Culto de Aniversario en Reñaca.'
+        }
+      ],
+
+      // Actividades y Calendario por Año
+      activitiesByYear: {
+        '2026': [
+          {
+            id: 'act-26-1',
+            title: 'Culto Unido Distrital (Delegación V Región)',
+            date: 'Sábado 17 de octubre de 2026',
+            category: 'Evento Distrital',
+            speaker: 'Directiva Distrito Metropolitano ACyM',
+            attendance: 18,
+            description: 'Delegación oficial de ACyM Reñaca encabezada por el Pr. Erwin Bórquez Cea en la celebración distrital junto a las 28 comunidades.'
+          },
+          {
+            id: 'act-26-2',
+            title: 'Aniversario Iglesia ACyM de Reñaca',
+            date: 'Domingo 27 de septiembre de 2026',
+            category: 'Culto Especial',
+            speaker: 'Pr. Erwin Bórquez Cea · Invitado especial',
+            attendance: 162,
+            description: 'Culto de acción de gracias por un nuevo año de testimonio aliancista en Reñaca, con participación de todos los ministerios y almuerzo fraternal.'
+          },
+          {
+            id: 'act-26-3',
+            title: 'Jornada Local de Capacitación de Maestros y Líderes',
+            date: 'Sábado 8 de agosto de 2026',
+            category: 'Educación Cristiana',
+            speaker: 'Hna. Carmen Gloria Ruiz y Pr. Erwin Bórquez',
+            attendance: 32,
+            description: 'Taller práctico sobre acompañamiento emocional y pedagógico para maestros de Escuela Dominical y líderes de grupos de hogar.'
+          },
+          {
+            id: 'act-26-4',
+            title: 'Campamento Familiar de Verano · Olmué',
+            date: '20 al 22 de febrero de 2026',
+            category: 'Convivencia y Retiro',
+            speaker: 'Pr. Erwin Bórquez Cea',
+            attendance: 94,
+            description: 'Tres días de comunión, estudios bíblicos familiares y recreación con participación de niños, jóvenes y adultos mayores.'
+          }
+        ],
+        '2025': [
+          {
+            id: 'act-25-1',
+            title: 'Culto de Navidad y Cantata Congregacional',
+            date: 'Domingo 21 de diciembre de 2025',
+            category: 'Culto Especial',
+            speaker: 'Pr. Erwin Bórquez Cea',
+            attendance: 175,
+            description: 'Presentación del coro congregacional y niños de Escuela Dominical con alta asistencia de familiares invitados.'
+          },
+          {
+            id: 'act-25-2',
+            title: 'Operativo Social Invierno en Reñaca Alto',
+            date: 'Sábado 12 de julio de 2025',
+            category: 'Diaconía y Servicio',
+            speaker: 'Junta de Diáconos ACyM Reñaca',
+            attendance: 41,
+            description: 'Entrega de cajas de alimentos, ropa de abrigo y desayuno comunitario organizado por el equipo de Diaconía.'
+          }
+        ],
+        '2024': [
+          {
+            id: 'act-24-1',
+            title: 'Congreso Familiar V Región ACyM',
+            date: 'Octubre de 2024',
+            category: 'Evento Regional',
+            speaker: 'Pastores V Región ACyM',
+            attendance: 110,
+            description: 'Encuentro fraternal de las iglesias de Valparaíso, Viña del Mar, Quilpué, Puerto Aysén y Reñaca.'
+          }
+        ]
+      },
+
+      // Tesorería y Ayuda Social (Registro de gestión, sin contabilidad compleja)
+      treasuryRecords: [
+        {
+          id: 'tr-1',
+          tab: 'ayuda_social',
+          date: '22 de octubre de 2026',
+          beneficiary: 'Familia Sepúlveda (Reñaca Alto)',
+          type: 'Aporte',
+          reason: 'Apoyo gastos médicos y recuperación post-operatoria',
+          amount: 250000,
+          pendingReturn: 0,
+          status: 'No se devuelve'
+        },
+        {
+          id: 'tr-2',
+          tab: 'ayuda_social',
+          date: '14 de agosto de 2026',
+          beneficiary: 'Familia Gallardo (Gómez Carreño)',
+          type: 'Préstamo solidario',
+          reason: 'Reparación urgente de techumbre por temporal de invierno',
+          amount: 450000,
+          pendingReturn: 150000,
+          status: 'Faltan $150.000'
+        },
+        {
+          id: 'tr-3',
+          tab: 'ayuda_social',
+          date: '10 de mayo de 2026',
+          beneficiary: 'Canasta Solidaria Diaconía',
+          type: 'Aporte',
+          reason: 'Compra semestral de mercadería para 5 hogares adultos mayores',
+          amount: 320000,
+          pendingReturn: 0,
+          status: 'No se devuelve'
+        },
+        {
+          id: 'tr-4',
+          tab: 'ayuda_social',
+          date: '15 de noviembre de 2025',
+          beneficiary: 'Hno. Carlos Mendoza',
+          type: 'Préstamo solidario',
+          reason: 'Apoyo transitorio por cesantía',
+          amount: 300000,
+          pendingReturn: 0,
+          status: 'Pagado'
+        },
+        {
+          id: 'tr-5',
+          tab: 'misiones',
+          date: '27 de septiembre de 2026',
+          beneficiary: 'Fondo Misionero Nacional ACyM',
+          type: 'Ofrenda Misionera',
+          reason: 'Ofrenda especial Mes de las Misiones 2026',
+          amount: 680000,
+          pendingReturn: 0,
+          status: 'Enviado a ACyM'
+        },
+        {
+          id: 'tr-6',
+          tab: 'misiones',
+          date: '14 de junio de 2026',
+          beneficiary: 'Ofrenda Revitalización de Iglesias Dismet',
+          type: 'Aporte Distrital',
+          reason: 'Colecta congregacional de junio para plantación y revitalización',
+          amount: 410000,
+          pendingReturn: 0,
+          status: 'Enviado a Dismet'
+        },
+        {
+          id: 'tr-7',
+          tab: 'becas',
+          date: '18 de marzo de 2026',
+          beneficiary: 'Camila Reyes · Seminario Teológico ACyM',
+          type: 'Beca Estudio',
+          reason: 'Apoyo arancel 1er semestre formación ministerial',
+          amount: 180000,
+          pendingReturn: 0,
+          status: 'Beca activa'
+        },
+        {
+          id: 'tr-8',
+          tab: 'becas',
+          date: '05 de agosto de 2026',
+          beneficiary: 'Sebastián Contreras · Diplomado Misiones',
+          type: 'Beca Estudio',
+          reason: 'Apoyo 2do semestre capacitación misionera',
+          amount: 150000,
+          pendingReturn: 0,
+          status: 'Beca activa'
+        }
+      ],
+
+      // Educación Cristiana y Escuela Dominical
+      courses: [
+        {
+          id: 'c-1',
+          title: 'Conociendo nuestra Biblia · Nivel 1',
+          semester: '2º Semestre 2026',
+          teacher: 'Hna. Carmen Gloria Ruiz',
+          schedule: 'Domingos 09:45 hrs · Sala 2',
+          students: [
+            { name: 'Sofía Valentina Arancibia', sector: 'Reñaca Alto', status: 'Completó' },
+            { name: 'Javiera Ignacia Pinto', sector: 'Concón', status: 'Completó' },
+            { name: 'Felipe Andrés Gómez', sector: 'Gómez Carreño', status: 'Completó' },
+            { name: 'Matías Ignacio Muñoz', sector: 'Jardín del Mar', status: 'En curso' },
+            { name: 'Daniela Paz Vargas', sector: 'Jardín del Mar', status: 'En curso' }
+          ]
+        },
+        {
+          id: 'c-2',
+          title: 'Fundamentos de la Fe Aliancista (Cristo Cuádruple)',
+          semester: '2º Semestre 2026',
+          teacher: 'Pr. Erwin Bórquez Cea',
+          schedule: 'Miércoles 20:00 hrs · Salón Principal',
+          students: [
+            { name: 'Rodrigo Valenzuela Peña', sector: 'Reñaca Alto', status: 'Completó' },
+            { name: 'Marcela Soto Castro', sector: 'Reñaca Alto', status: 'Completó' },
+            { name: 'Constanza Belén Leiva', sector: 'Gómez Carreño', status: 'Completó' },
+            { name: 'Héctor Manuel Riquelme', sector: 'Viña Centro', status: 'Completó' }
+          ]
+        }
+      ],
+
+      sundaySchoolClasses: [
+        {
+          id: 'ss-1',
+          ageGroup: 'Párvulos (3 a 5 años)',
+          teachers: 'Hna. Javiera Pinto y Hna. Teresa Silva',
+          avgAttendance: 11,
+          room: 'Sala Cuna / Arcoíris',
+          curriculum: 'Historias de Jesús para pequeños'
+        },
+        {
+          id: 'ss-2',
+          ageGroup: 'Primarios (6 a 9 años)',
+          teachers: 'Hna. Carmen Gloria Ruiz',
+          avgAttendance: 16,
+          room: 'Sala 1 · Primer Piso',
+          curriculum: 'Héroes de la Fe y Valores del Reino'
+        },
+        {
+          id: 'ss-3',
+          ageGroup: 'Intermedios (10 a 13 años)',
+          teachers: 'Hno. Daniel Fuentes',
+          avgAttendance: 14,
+          room: 'Sala 2 · Segundo Piso',
+          curriculum: 'Descubriendo el Nuevo Testamento'
+        },
+        {
+          id: 'ss-4',
+          ageGroup: 'Juveniles (14 a 18 años)',
+          teachers: 'Hna. Camila Reyes',
+          avgAttendance: 19,
+          room: 'Salón Juvenil',
+          curriculum: 'Fe firme en tiempos actuales'
+        },
+        {
+          id: 'ss-5',
+          ageGroup: 'Adultos y Nuevos Creyentes',
+          teachers: 'Pr. Erwin Bórquez Cea y Anc. Patricio Morales',
+          avgAttendance: 42,
+          room: 'Templo Principal',
+          curriculum: 'Estudio expositivo de la Epístola a los Filipenses'
+        }
+      ],
+
+      // Comunicaciones y Redes Sociales (Inspirado en la Parte 2 de la propuesta)
+      socialPosts: [
+        {
+          id: 'sp-1',
+          title: 'Invitación Culto Dominical y Santa Cena',
+          platform: 'Instagram + Facebook',
+          date: 'Domingo 13 de diciembre · 11:00 hrs',
+          status: 'Programado',
+          campaign: 'Cultos Dominicales',
+          copy: '¡Te esperamos este domingo en ACyM Reñaca! Ven junto a tu familia a adorar al Señor y compartir la mesa de Santa Cena. 📍 Av. Borgoño / Sector Reñaca, Viña del Mar. 🕚 11:00 hrs. #ACyMReñaca #ViñaDelMar #FamiliaEnCristo'
+        },
+        {
+          id: 'sp-2',
+          title: 'Culto Especial de Bautismos y Bienvenida',
+          platform: 'Instagram + Facebook + WhatsApp',
+          date: 'Domingo 20 de diciembre · 11:00 hrs',
+          status: 'En diseño',
+          campaign: 'Campaña Bautismos 2026',
+          copy: '¡Gran fiesta espiritual en ACyM Reñaca! Acompañemos a nuestros hermanos que darán el paso de obediencia en el bautismo. Un tiempo de gratitud y gozo como familia de la fe. 🌊✝️ #Bautismos #ACyMChile #Reñaca'
+        },
+        {
+          id: 'sp-3',
+          title: 'Grupos de Hogar en Reñaca, Concón y Viña',
+          platform: 'Instagram Stories + WhatsApp',
+          date: 'Publicación semanal (Martes)',
+          status: 'Publicado',
+          campaign: 'Comunidad entre semana',
+          copy: 'La iglesia también se vive en casa 🏡✨ Únete a uno de nuestros Grupos de Hogar en Reñaca Alto, Jardín del Mar, Gómez Carreño, Concón o Viña Centro. Escríbenos por interno y te conectamos con el líder de tu sector.'
+        },
+        {
+          id: 'sp-4',
+          title: 'Culto de Navidad en Familia 2026',
+          platform: 'Instagram + Facebook',
+          date: 'Domingo 20 de diciembre · 19:00 hrs',
+          status: 'Borrador',
+          campaign: 'Navidad 2026',
+          copy: 'Celebremos juntos el nacimiento de nuestro Salvador Jesucristo. Participación especial de los niños de Escuela Dominical y coro congregacional. ¡Invita a un amigo o vecino! 🌟🎄 #NavidadEnReñaca #ACyM'
+        }
+      ]
+    };
+
+    // Cargar desde localStorage si existe para persistencia real en la sesión del usuario
+    let state = loadState();
+
+    function loadState() {
+      try {
+        const saved = localStorage.getItem('acym_renaca_state_v1');
+        if (saved) {
+          return JSON.parse(saved);
+        }
+      } catch (e) {
+        console.warn('No se pudo leer localStorage:', e);
+      }
+      return JSON.parse(JSON.stringify(INITIAL_DATA));
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem('acym_renaca_state_v1', JSON.stringify(state));
+      } catch (e) {
+        console.warn('No se pudo guardar en localStorage:', e);
+      }
+      updateSidebarBadges();
+    }
+
+    function resetDemoData() {
+      state = JSON.parse(JSON.stringify(INITIAL_DATA));
+      saveState();
+      renderCurrentView();
+      showToast('Datos de demostración restaurados correctamente.', 'info');
+    }
+
+    // =========================================================================
+    // 2. UTILIDADES DE INTERFAZ (TOAST, DRAWER, MODAL, FORMATO)
+    // =========================================================================
+    function formatCLP(num) {
+      return '$' + Number(num || 0).toLocaleString('es-CL');
+    }
+
+    function showToast(message, type = 'success') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      const colors = {
+        success: 'bg-[#0F2C59] text-white border-amber-400',
+        info: 'bg-slate-800 text-white border-blue-400',
+        warning: 'bg-amber-600 text-white border-amber-200'
+      };
+      const icon = type === 'success' ? 'fa-circle-check text-amber-400' : 'fa-circle-info text-blue-300';
+      toast.className = `pointer-events-auto flex items-center gap-3 px-4 py-3 rounded-xl shadow-lg border-l-4 text-sm font-medium fade-in ${colors[type] || colors.success}`;
+      toast.innerHTML = `<i class="fa-solid ${icon}"></i><span>${message}</span>`;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transform = 'translateY(6px)';
+        toast.style.transition = 'all 0.25s ease';
+        setTimeout(() => toast.remove(), 260);
+      }, 3200);
+    }
+
+    function toggleSidebar() {
+      const sidebar = document.getElementById('sidebar');
+      const backdrop = document.getElementById('sidebar-backdrop');
+      const isClosed = sidebar.classList.contains('-translate-x-full');
+      if (isClosed) {
+        sidebar.classList.remove('-translate-x-full');
+        backdrop.classList.remove('hidden');
+      } else {
+        sidebar.classList.add('-translate-x-full');
+        backdrop.classList.add('hidden');
+      }
+    }
+
+    function navigate(tab) {
+      state.currentTab = tab;
+      saveState();
+      // Cerrar sidebar en móvil
+      const sidebar = document.getElementById('sidebar');
+      if (!sidebar.classList.contains('-translate-x-full') && window.innerWidth < 1024) {
+        toggleSidebar();
+      }
+      renderCurrentView();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function updateSidebarBadges() {
+      const totalMembers = state.baseExtraMembers + state.members.length;
+      const badgeMem = document.getElementById('badge-membresia');
+      const badgeDisc = document.getElementById('badge-discipulado');
+      if (badgeMem) badgeMem.textContent = totalMembers;
+      if (badgeDisc) badgeDisc.textContent = state.discipleship.length;
+
+      // Actualizar estado activo de navegación
+      document.querySelectorAll('.nav-item').forEach(btn => {
+        const isTarget = btn.getAttribute('data-nav') === state.currentTab;
+        if (isTarget) {
+          btn.classList.add('bg-white', 'text-[#0F2C59]', 'font-semibold', 'shadow-sm');
+          btn.classList.remove('text-blue-100', 'hover:bg-white/10', 'hover:text-white');
+        } else {
+          btn.classList.remove('bg-white', 'text-[#0F2C59]', 'font-semibold', 'shadow-sm');
+          btn.classList.add('text-blue-100', 'hover:bg-white/10', 'hover:text-white');
+        }
+      });
+    }
+
+    function openDrawer(title, subtitle, htmlContent) {
+      document.getElementById('drawer-title').textContent = title;
+      document.getElementById('drawer-subtitle').textContent = subtitle;
+      document.getElementById('drawer-body').innerHTML = htmlContent;
+      document.getElementById('drawer-overlay').classList.remove('hidden');
+      setTimeout(() => {
+        document.getElementById('detail-drawer').classList.remove('translate-x-full');
+      }, 10);
+    }
+
+    function closeDrawer() {
+      document.getElementById('detail-drawer').classList.add('translate-x-full');
+      setTimeout(() => {
+        document.getElementById('drawer-overlay').classList.add('hidden');
+      }, 200);
+    }
+
+    function openModal(title, htmlContent) {
+      document.getElementById('modal-title').textContent = title;
+      document.getElementById('modal-body').innerHTML = htmlContent;
+      const overlay = document.getElementById('modal-overlay');
+      overlay.classList.remove('hidden');
+      overlay.classList.add('flex');
+    }
+
+    function closeModal() {
+      const overlay = document.getElementById('modal-overlay');
+      overlay.classList.add('hidden');
+      overlay.classList.remove('flex');
+    }
+
+    function copyTextToClipboard(text, label = 'Texto') {
+      const tempInput = document.createElement('textarea');
+      tempInput.value = text;
+      document.body.appendChild(tempInput);
+      tempInput.select();
+      try {
+        document.execCommand('copy');
+        showToast(`${label} copiado al portapapeles.`);
+      } catch (err) {
+        showToast('No se pudo copiar automáticamente.', 'warning');
+      }
+      document.body.removeChild(tempInput);
+    }
+
+    // =========================================================================
+    // 3. ENCABEZADO ESTÁNDAR DE MÓDULO (ESTILO KINGDOM KEEPER)
+    // =========================================================================
+    function renderPageHeader(title, description, rightActions = '') {
+      return `
+        <div class="mb-6 flex flex-col md:flex-row md:items-start md:justify-between gap-4">
+          <div>
+            <div class="flex flex-wrap items-center gap-2.5 mb-1.5">
+              <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">${title}</h2>
+              <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold tracking-wide uppercase border border-amber-400/80 bg-amber-50 text-amber-800">
+                Solo Liderazgo Local
+              </span>
+              <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold tracking-wide uppercase border border-slate-200 bg-white text-slate-500">
+                Gestión Interna
+              </span>
+            </div>
+            <p class="text-sm text-slate-600 max-w-3xl leading-relaxed">${description}</p>
+          </div>
+          ${rightActions ? `<div class="flex flex-wrap items-center gap-2 shrink-0">${rightActions}</div>` : ''}
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 4. VISTAS DE CADA MÓDULO
+    // =========================================================================
+
+    // -------------------------------------------------------------------------
+    // MÓDULO 1: INICIO (DASHBOARD)
+    // -------------------------------------------------------------------------
+    function renderInicio() {
+      const totalMembers = state.baseExtraMembers + state.members.length;
+      const totalMinistries = 8;
+      const pendingFollowUps = state.followUps.length;
+
+      // Cálculos de distribución de membresía
+      const plenaComunion = 104 + state.members.filter(m => m.status === 'Plena comunión').length - 8;
+      const enPreparacion = state.discipleship.length;
+      const visitasFrecuentes = 14 + state.members.filter(m => m.status === 'Visita frecuente').length - 2;
+      const ninosJuveniles = Math.max(15, totalMembers - plenaComunion - enPreparacion - visitasFrecuentes);
+
+      const p1 = Math.round((plenaComunion / totalMembers) * 100);
+      const p2 = Math.round((enPreparacion / totalMembers) * 100);
+      const p3 = Math.round((visitasFrecuentes / totalMembers) * 100);
+      const p4 = Math.max(5, 100 - p1 - p2 - p3);
+
+      return `
+        <div class="fade-in">
+          ${renderPageHeader(
+            'Inicio',
+            'La congregación de Reñaca a la vista: quién está dónde, qué falta por completar y qué viene. Cada tarjeta abre su ficha. Pastor Titular: Pr. Erwin Bórquez Cea · Viña del Mar (V Región).',
+            `<button onclick="openQuickModal()" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#0F2C59] hover:bg-[#102A43] text-white text-sm font-semibold shadow-sm transition">
+              <i class="fa-solid fa-plus text-amber-400"></i>
+              <span>Registro rápido</span>
+            </button>`
+          )}
+
+          <!-- 4 Tarjetas KPI Superiores -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 mb-6">
+            <div onclick="navigate('membresia')" class="cursor-pointer bg-white rounded-2xl border border-slate-200 p-5 hover:border-blue-300 hover:shadow-md transition group">
+              <div class="flex items-center justify-between mb-1">
+                <span class="text-3xl font-extrabold text-slate-900 group-hover:text-[#0F2C59]">${totalMembers}</span>
+                <span class="w-9 h-9 rounded-xl bg-blue-50 text-[#0F2C59] flex items-center justify-center">
+                  <i class="fa-solid fa-users"></i>
+                </span>
+              </div>
+              <div class="text-sm font-semibold text-slate-700">Miembros activos</div>
+              <div class="text-xs text-slate-500 mt-0.5">Comunidad local en Reñaca</div>
+            </div>
+
+            <div onclick="navigate('membresia')" class="cursor-pointer bg-white rounded-2xl border border-slate-200 p-5 hover:border-blue-300 hover:shadow-md transition group">
+              <div class="flex items-center justify-between mb-1">
+                <span class="text-3xl font-extrabold text-slate-900 group-hover:text-[#0F2C59]">${state.totalFamilies}</span>
+                <span class="w-9 h-9 rounded-xl bg-indigo-50 text-indigo-700 flex items-center justify-center">
+                  <i class="fa-solid fa-house-chimney-user"></i>
+                </span>
+              </div>
+              <div class="text-sm font-semibold text-slate-700">Familias / Hogares</div>
+              <div class="text-xs text-slate-500 mt-0.5">Distribuidas en 5 sectores</div>
+            </div>
+
+            <div onclick="navigate('liderazgo')" class="cursor-pointer bg-white rounded-2xl border border-slate-200 p-5 hover:border-blue-300 hover:shadow-md transition group">
+              <div class="flex items-center justify-between mb-1">
+                <span class="text-3xl font-extrabold text-slate-900 group-hover:text-[#0F2C59]">${totalMinistries}</span>
+                <span class="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center">
+                  <i class="fa-solid fa-hands-holding-circle"></i>
+                </span>
+              </div>
+              <div class="text-sm font-semibold text-slate-700">Ministerios activos</div>
+              <div class="text-xs text-slate-500 mt-0.5">Alabanza, Educación, Diaconía, Jóvenes...</div>
+            </div>
+
+            <div onclick="navigate('discipulado')" class="cursor-pointer bg-white rounded-2xl border border-slate-200 p-5 hover:border-amber-400 hover:shadow-md transition group">
+              <div class="flex items-center justify-between mb-1">
+                <span class="text-3xl font-extrabold text-[#D97706]">${pendingFollowUps}</span>
+                <span class="w-9 h-9 rounded-xl bg-amber-50 text-[#D97706] flex items-center justify-center">
+                  <i class="fa-solid fa-bell"></i>
+                </span>
+              </div>
+              <div class="text-sm font-semibold text-slate-700">Seguimiento pastoral</div>
+              <div class="text-xs text-slate-500 mt-0.5">Visitas y entrevistas pendientes</div>
+            </div>
+          </div>
+
+          <!-- Distribución por Sectores / Grupos de Hogar (Inspirado en "El distrito por zona") -->
+          <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 mb-6 shadow-2xs">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+              <div>
+                <h3 class="text-base font-bold text-slate-900">La congregación por sector y grupos de hogar</h3>
+                <p class="text-xs text-slate-500">Haz clic sobre un sector para consultar su líder a cargo, horarios y familias acompañadas.</p>
+              </div>
+              <div class="flex items-center gap-4 text-xs text-slate-500">
+                <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-xs bg-emerald-500"></span> Activo</span>
+                <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-xs bg-amber-500"></span> En expansión / Apoyo</span>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <!-- Columna Reñaca / Costero -->
+              <div class="rounded-xl border border-slate-200 bg-slate-50/60 p-4">
+                <div class="text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-3 flex items-center justify-between">
+                  <span>SECTOR REÑACA · 2 GRUPOS</span>
+                  <span class="text-slate-700 font-extrabold">72 pers.</span>
+                </div>
+                <div class="flex flex-wrap gap-2">
+                  ${state.sectors.slice(0, 2).map(sec => renderSectorPill(sec)).join('')}
+                </div>
+              </div>
+
+              <!-- Columna Viña Norte / Oriente -->
+              <div class="rounded-xl border border-slate-200 bg-slate-50/60 p-4">
+                <div class="text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-3 flex items-center justify-between">
+                  <span>CONCÓN Y GÓMEZ CARREÑO · 2 GRUPOS</span>
+                  <span class="text-slate-700 font-extrabold">55 pers.</span>
+                </div>
+                <div class="flex flex-wrap gap-2">
+                  ${state.sectors.slice(2, 4).map(sec => renderSectorPill(sec)).join('')}
+                </div>
+              </div>
+
+              <!-- Columna Viña Centro -->
+              <div class="rounded-xl border border-slate-200 bg-slate-50/60 p-4">
+                <div class="text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-3 flex items-center justify-between">
+                  <span>VIÑA CENTRO Y MIRAFLORES · 1 GRUPO</span>
+                  <span class="text-slate-700 font-extrabold">18 pers.</span>
+                </div>
+                <div class="flex flex-wrap gap-2">
+                  ${state.sectors.slice(4, 5).map(sec => renderSectorPill(sec)).join('')}
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Fila Inferior: Membresía por Estado + Para Revisar / Seguimiento Pastoral -->
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            
+            <!-- Membresía por Estado (7 columnas) -->
+            <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 flex flex-col justify-between">
+              <div>
+                <div class="flex items-center justify-between mb-1">
+                  <h3 class="text-base font-bold text-slate-900">Membresía por estado espiritual</h3>
+                  <span class="text-xs font-semibold text-slate-500">Total: ${totalMembers} personas</span>
+                </div>
+                <p class="text-xs text-slate-500 mb-4">Distribución actual de la comunidad local y procesos de integración.</p>
+
+                <!-- Barra segmentada estilo Kingdom Keeper -->
+                <div class="w-full h-3.5 rounded-full bg-slate-100 overflow-hidden flex mb-5">
+                  <div style="width: ${p1}%" class="bg-[#0F2C59] h-full" title="Plena comunión"></div>
+                  <div style="width: ${p2}%" class="bg-[#D97706] h-full" title="En preparación / Discipulado"></div>
+                  <div style="width: ${p3}%" class="bg-emerald-600 h-full" title="Visitas frecuentes"></div>
+                  <div style="width: ${p4}%" class="bg-sky-500 h-full" title="Niños y Juveniles"></div>
+                </div>
+
+                <div class="space-y-3">
+                  <div class="flex items-center justify-between text-sm py-1.5 border-b border-slate-100">
+                    <div class="flex items-center gap-2.5">
+                      <span class="w-3 h-3 rounded-xs bg-[#0F2C59]"></span>
+                      <span class="font-medium text-slate-700">Miembros en plena comunión</span>
+                    </div>
+                    <span class="font-bold text-slate-900">${plenaComunion}</span>
+                  </div>
+                  <div class="flex items-center justify-between text-sm py-1.5 border-b border-slate-100">
+                    <div class="flex items-center gap-2.5">
+                      <span class="w-3 h-3 rounded-xs bg-[#D97706]"></span>
+                      <span class="font-medium text-slate-700">Catecúmenos / En preparación bautismal</span>
+                    </div>
+                    <span class="font-bold text-slate-900">${enPreparacion}</span>
+                  </div>
+                  <div class="flex items-center justify-between text-sm py-1.5 border-b border-slate-100">
+                    <div class="flex items-center gap-2.5">
+                      <span class="w-3 h-3 rounded-xs bg-emerald-600"></span>
+                      <span class="font-medium text-slate-700">Visitas frecuentes en integración</span>
+                    </div>
+                    <span class="font-bold text-slate-900">${visitasFrecuentes}</span>
+                  </div>
+                  <div class="flex items-center justify-between text-sm py-1.5">
+                    <div class="flex items-center gap-2.5">
+                      <span class="w-3 h-3 rounded-xs bg-sky-500"></span>
+                      <span class="font-medium text-slate-700">Niños y Juveniles (Escuela Dominical)</span>
+                    </div>
+                    <span class="font-bold text-slate-900">${ninosJuveniles}</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="mt-5 pt-4 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
+                <span>Próxima ceremonia de bautismos: <strong class="text-slate-800">20 de diciembre de 2026</strong></span>
+                <button onclick="navigate('discipulado')" class="text-[#0F2C59] font-semibold hover:underline">Ver candidatos →</button>
+              </div>
+            </div>
+
+            <!-- Tarjeta Para Revisar / Seguimiento Pastoral (5 columnas) -->
+            <div class="lg:col-span-5 bg-white rounded-2xl border border-slate-200 p-5 sm:p-6">
+              <div class="flex items-center justify-between mb-3">
+                <h3 class="text-base font-bold text-slate-900">Para revisar · Seguimiento</h3>
+                <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800">${state.followUps.length} pendientes</span>
+              </div>
+              <div class="space-y-2.5">
+                ${state.followUps.map(item => `
+                  <div onclick="navigate('${item.targetTab}')" class="cursor-pointer rounded-xl border border-amber-200/80 bg-amber-50/60 hover:bg-amber-50 p-3.5 transition">
+                    <div class="flex items-center justify-between gap-2 mb-1">
+                      <span class="text-xs font-bold text-amber-900 flex items-center gap-1.5">
+                        <span class="w-2 h-2 rounded-full bg-[#D97706]"></span>
+                        ${item.title}
+                      </span>
+                      <span class="text-[10px] font-semibold px-2 py-0.5 rounded-md bg-white border border-amber-200 text-amber-800 shrink-0">
+                        ${item.type}
+                      </span>
+                    </div>
+                    <p class="text-xs text-slate-600 leading-relaxed">${item.detail}</p>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+
+          </div>
+        </div>
+      `;
+    }
+
+    function renderSectorPill(sec) {
+      const dotColor = sec.status === 'Activo' ? 'bg-emerald-500' : 'bg-amber-500';
+      return `
+        <button onclick="openSectorDrawer('${sec.id}')" class="inline-flex items-center gap-2 px-3 py-2 rounded-xl bg-white border border-slate-200 hover:border-[#0F2C59] hover:shadow-xs text-xs font-semibold text-slate-800 transition text-left">
+          <span class="w-2 h-2 rounded-full ${dotColor} shrink-0"></span>
+          <span>${sec.name}</span>
+          <span class="text-[11px] font-normal text-slate-400">(${sec.membersCount})</span>
+        </button>
+      `;
+    }
+
+    function openSectorDrawer(sectorId) {
+      const sec = state.sectors.find(s => s.id === sectorId);
+      if (!sec) return;
+      openDrawer(
+        sec.name,
+        sec.zone,
+        `
+          <div class="rounded-xl bg-slate-50 border border-slate-200 p-4 space-y-2">
+            <div class="flex justify-between text-xs">
+              <span class="text-slate-500">Estado del grupo:</span>
+              <span class="font-bold text-slate-900">${sec.status}</span>
+            </div>
+            <div class="flex justify-between text-xs">
+              <span class="text-slate-500">Horario de reunión:</span>
+              <span class="font-semibold text-slate-800">${sec.meetingDay}</span>
+            </div>
+            <div class="flex justify-between text-xs">
+              <span class="text-slate-500">Alcance estimado:</span>
+              <span class="font-semibold text-slate-800">${sec.membersCount} personas (${sec.familiesCount} familias)</span>
+            </div>
+          </div>
+
+          <div>
+            <h4 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-1.5">Líderes a cargo</h4>
+            <div class="p-3.5 rounded-xl border border-slate-200 text-sm font-semibold text-slate-800">
+              <i class="fa-solid fa-user-check text-amber-600 mr-2"></i>${sec.leader}
+            </div>
+          </div>
+
+          <div>
+            <h4 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-1.5">Observaciones pastorales</h4>
+            <p class="text-sm text-slate-600 leading-relaxed bg-amber-50/50 border border-amber-200/60 rounded-xl p-3.5">
+              ${sec.notes}
+            </p>
+          </div>
+
+          <div class="pt-3 border-t border-slate-100">
+            <button onclick="closeDrawer(); navigate('membresia')" class="w-full py-2.5 px-4 rounded-xl bg-[#0F2C59] text-white text-sm font-semibold hover:bg-[#102A43] transition">
+              Ver miembros de este sector
+            </button>
+          </div>
+        `
+      );
+    }
+
+    // -------------------------------------------------------------------------
+    // MÓDULO 2: MEMBRESÍA Y FAMILIAS
+    // -------------------------------------------------------------------------
+    let memberFilterStatus = 'Todos';
+    let memberSearchQuery = '';
+
+    function renderMembresia() {
+      const filtered = state.members.filter(m => {
+        const matchesStatus = memberFilterStatus === 'Todos' || m.status === memberFilterStatus;
+        const q = memberSearchQuery.toLowerCase().trim();
+        const matchesQuery = !q ||
+          m.name.toLowerCase().includes(q) ||
+          m.family.toLowerCase().includes(q) ||
+          m.sector.toLowerCase().includes(q) ||
+          m.ministry.toLowerCase().includes(q);
+        return matchesStatus && matchesQuery;
+      });
+
+      const statuses = ['Todos', 'Plena comunión', 'En preparación', 'Visita frecuente'];
+
+      return `
+        <div class="fade-in">
+          ${renderPageHeader(
+            'Membresía y familias',
+            'Registro local de miembros, familias y visitas frecuentes de ACyM Reñaca. Haz clic en cualquier fila para abrir su ficha familiar, fecha de bautismo e historial pastoral.',
+            `<button onclick="openNewMemberModal()" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#0F2C59] hover:bg-[#102A43] text-white text-sm font-semibold shadow-sm transition">
+              <i class="fa-solid fa-user-plus text-amber-400"></i>
+              <span>Registrar nuevo miembro</span>
+            </button>`
+          )}
+
+          <!-- Filtros y Buscador -->
+          <div class="bg-white rounded-2xl border border-slate-200 p-4 mb-5 flex flex-col md:flex-row md:items-center justify-between gap-3">
+            <div class="flex flex-wrap items-center gap-1.5">
+              ${statuses.map(st => {
+                const active = memberFilterStatus === st;
+                return `
+                  <button onclick="setMemberFilter('${st}')" class="px-3 py-1.5 rounded-xl text-xs font-semibold transition ${active ? 'bg-[#0F2C59] text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}">
+                    ${st}
+                  </button>
+                `;
+              }).join('')}
+            </div>
+
+            <div class="relative w-full md:w-72">
+              <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+              <input
+                type="text"
+                value="${memberSearchQuery}"
+                oninput="setMemberSearch(this.value)"
+                placeholder="Buscar por nombre, familia o sector..."
+                class="w-full pl-9 pr-3 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-[#0F2C59]"
+              />
+            </div>
+          </div>
+
+          <!-- Tabla Interactiva -->
+          <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-2xs">
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse">
+                <thead>
+                  <tr class="border-b border-slate-200 bg-slate-50/80 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                    <th class="py-3.5 px-4">Nombre</th>
+                    <th class="py-3.5 px-4">Familia / Sector</th>
+                    <th class="py-3.5 px-4">Ministerio</th>
+                    <th class="py-3.5 px-4">Estado</th>
+                    <th class="py-3.5 px-4 text-right">Ficha</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100 text-sm">
+                  ${filtered.length === 0 ? `
+                    <tr>
+                      <td colspan="5" class="py-8 text-center text-slate-500">No se encontraron registros con los filtros actuales.</td>
+                    </tr>
+                  ` : filtered.map(m => `
+                    <tr onclick="openMemberDrawer('${m.id}')" class="hover:bg-slate-50/90 cursor-pointer transition">
+                      <td class="py-3.5 px-4 font-semibold text-slate-900">${m.name}</td>
+                      <td class="py-3.5 px-4">
+                        <div class="font-medium text-slate-800">${m.family}</div>
+                        <div class="text-xs text-slate-500">${m.sector}</div>
+                      </td>
+                      <td class="py-3.5 px-4 text-slate-600">${m.ministry}</td>
+                      <td class="py-3.5 px-4">${renderMemberStatusBadge(m.status)}</td>
+                      <td class="py-3.5 px-4 text-right">
+                        <button class="px-3 py-1.5 rounded-lg border border-slate-200 bg-white hover:border-[#0F2C59] text-xs font-semibold text-[#0F2C59] transition">
+                          Ver ficha
+                        </button>
+                      </td>
+                    </tr>
+                  `).join('')}
+                </tbody>
+              </table>
+            </div>
+            <div class="px-4 py-3 bg-slate-50 border-t border-slate-200 text-xs text-slate-500 flex flex-col sm:flex-row justify-between gap-1">
+              <span>Mostrando <strong>${filtered.length}</strong> fichas detalladas (de <strong>${state.baseExtraMembers + state.members.length}</strong> miembros totales registrados en la congregación).</span>
+              <span>Haz clic en un integrante para ver su historial pastoral.</span>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderMemberStatusBadge(status) {
+      if (status === 'Plena comunión') {
+        return `<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-blue-50 text-[#0F2C59] border border-blue-200">Plena comunión</span>`;
+      }
+      if (status === 'En preparación') {
+        return `<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-50 text-amber-800 border border-amber-200">En preparación</span>`;
+      }
+      return `<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200">Visita frecuente</span>`;
+    }
+
+    function setMemberFilter(st) {
+      memberFilterStatus = st;
+      renderCurrentView();
+    }
+
+    function setMemberSearch(val) {
+      memberSearchQuery = val;
+      renderCurrentView();
+    }
+
+    function openMemberDrawer(id) {
+      const m = state.members.find(x => x.id === id);
+      if (!m) return;
+      openDrawer(
+        m.name,
+        `${m.family} · ${m.sector}`,
+        `
+          <div class="flex items-center justify-between">
+            ${renderMemberStatusBadge(m.status)}
+            <span class="text-xs text-slate-500">Ministerio: <strong class="text-slate-800">${m.ministry}</strong></span>
+          </div>
+
+          <div class="rounded-xl border border-slate-200 bg-slate-50/70 p-4 space-y-2.5 text-xs">
+            <div class="font-bold uppercase tracking-wider text-slate-400">Contacto y Dirección</div>
+            <div class="flex items-center gap-2 text-slate-700"><i class="fa-solid fa-location-dot w-4 text-slate-400"></i><span>${m.address}</span></div>
+            <div class="flex items-center gap-2 text-slate-700"><i class="fa-solid fa-phone w-4 text-slate-400"></i><span>${m.phone}</span></div>
+            <div class="flex items-center gap-2 text-slate-700"><i class="fa-solid fa-envelope w-4 text-slate-400"></i><span>${m.email}</span></div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-3">
+            <div class="rounded-xl border border-slate-200 p-3">
+              <div class="text-[11px] text-slate-400 font-semibold uppercase">Fecha Bautismo</div>
+              <div class="text-xs font-bold text-slate-800 mt-1">${m.baptismDate}</div>
+            </div>
+            <div class="rounded-xl border border-slate-200 p-3">
+              <div class="text-[11px] text-slate-400 font-semibold uppercase">Ingreso ACyM Reñaca</div>
+              <div class="text-xs font-bold text-slate-800 mt-1">${m.joinDate}</div>
+            </div>
+          </div>
+
+          <div>
+            <h4 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-1.5">Reseña Familiar y Servicio</h4>
+            <p class="text-sm text-slate-600 leading-relaxed bg-white border border-slate-200 rounded-xl p-3.5">${m.bio}</p>
+          </div>
+
+          <div>
+            <h4 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">Historial Pastoral</h4>
+            <div class="space-y-2">
+              ${m.history.map(h => `
+                <div class="p-3 rounded-xl bg-amber-50/50 border border-amber-200/70 text-xs">
+                  <div class="font-bold text-amber-900">${h.date}</div>
+                  <div class="text-slate-700 mt-0.5">${h.note}</div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        `
+      );
+    }
+
+    function openNewMemberModal() {
+      openModal(
+        'Registrar nuevo miembro o familia',
+        `
+          <form onsubmit="handleAddMember(event)" class="space-y-4">
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Nombre completo *</label>
+              <input type="text" name="name" required placeholder="Ej. Andrés Felipe Castro" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-[#0F2C59]" />
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Grupo Familiar *</label>
+                <input type="text" name="family" required placeholder="Ej. Familia Castro Pérez" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-[#0F2C59]" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Sector / Grupo de Hogar *</label>
+                <select name="sector" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm bg-white focus:outline-none focus:border-[#0F2C59]">
+                  ${state.sectors.map(s => `<option value="${s.name}">${s.name}</option>`).join('')}
+                </select>
+              </div>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Estado espiritual *</label>
+                <select name="status" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm bg-white focus:outline-none focus:border-[#0F2C59]">
+                  <option value="Plena comunión">Plena comunión</option>
+                  <option value="En preparación">En preparación</option>
+                  <option value="Visita frecuente" selected>Visita frecuente</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Ministerio / Área</label>
+                <input type="text" name="ministry" placeholder="Ej. En integración / Alabanza" value="En integración" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-[#0F2C59]" />
+              </div>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Teléfono</label>
+                <input type="text" name="phone" placeholder="+56 9 0000 0000" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-[#0F2C59]" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Dirección</label>
+                <input type="text" name="address" placeholder="Sector Reñaca, Viña del Mar" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-[#0F2C59]" />
+              </div>
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Observación pastoral</label>
+              <textarea name="bio" rows="2" placeholder="Notas de bienvenida, familia o necesidades de oración..." class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-[#0F2C59]"></textarea>
+            </div>
+            <div class="flex justify-end gap-2 pt-2">
+              <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl border border-slate-200 text-sm font-semibold text-slate-600 hover:bg-slate-50">Cancelar</button>
+              <button type="submit" class="px-4 py-2 rounded-xl bg-[#0F2C59] text-white text-sm font-semibold hover:bg-[#102A43]">Guardar registro</button>
+            </div>
+          </form>
+        `
+      );
+    }
+
+    function handleAddMember(e) {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      const newMember = {
+        id: 'm-' + Date.now(),
+        name: fd.get('name'),
+        family: fd.get('family'),
+        sector: fd.get('sector'),
+        ministry: fd.get('ministry') || 'En integración',
+        status: fd.get('status'),
+        phone: fd.get('phone') || 'Sin teléfono registrado',
+        email: 'Sin correo registrado',
+        address: fd.get('address') || 'Reñaca, Viña del Mar',
+        baptismDate: fd.get('status') === 'Plena comunión' ? 'Registrado por traslado' : 'Pendiente',
+        joinDate: 'Diciembre de 2026',
+        bio: fd.get('bio') || 'Integrante registrado en plataforma local ACyM Reñaca.',
+        history: [{ date: 'Diciembre de 2026', note: 'Ingreso registrado en el sistema interno.' }]
+      };
+      state.members.unshift(newMember);
+      state.totalFamilies += 1;
+      saveState();
+      closeModal();
+      renderCurrentView();
+      showToast(`Se registró a ${newMember.name} en Membresía.`);
+    }
+
+    // -------------------------------------------------------------------------
+    // MÓDULO 3: LIDERAZGO Y SERVIDORES
+    // -------------------------------------------------------------------------
+    function renderLiderazgo() {
+      return `
+        <div class="fade-in">
+          ${renderPageHeader(
+            'Liderazgo y servidores',
+            'Equipo pastoral, ancianos, diáconos y encargados de ministerio de la Iglesia Alianza Cristiana y Misionera de Reñaca, encabezados por el Pr. Erwin Bórquez Cea.'
+          )}
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            ${state.leaders.map((l, idx) => {
+              const isPastor = idx === 0;
+              return `
+                <div onclick="openLeaderDrawer('${l.id}')" class="cursor-pointer rounded-2xl border ${isPastor ? 'border-amber-400 bg-gradient-to-br from-white to-amber-50/40' : 'border-slate-200 bg-white'} p-5 hover:shadow-md transition flex flex-col justify-between">
+                  <div>
+                    <div class="flex items-start justify-between gap-3 mb-2">
+                      <div>
+                        <span class="inline-block text-[11px] font-bold uppercase tracking-wider ${isPastor ? 'text-amber-700' : 'text-[#0F2C59]'} mb-0.5">
+                          ${l.role}
+                        </span>
+                        <h3 class="text-lg font-extrabold text-slate-900">${l.name}</h3>
+                      </div>
+                      <span class="px-2.5 py-1 rounded-full text-[11px] font-semibold ${isPastor ? 'bg-[#0F2C59] text-amber-300' : 'bg-slate-100 text-slate-700'} shrink-0">
+                        ${l.status}
+                      </span>
+                    </div>
+                    <p class="text-sm text-slate-600 mb-3">
+                      <strong class="text-slate-800">Área:</strong> ${l.area}
+                    </p>
+                  </div>
+                  <div class="pt-3 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
+                    <span>En servicio desde <strong>${l.since}</strong></span>
+                    <span class="text-[#0F2C59] font-semibold">Ver trayectoria →</span>
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function openLeaderDrawer(id) {
+      const l = state.leaders.find(x => x.id === id);
+      if (!l) return;
+      openDrawer(
+        l.name,
+        l.role,
+        `
+          <div class="rounded-xl bg-[#0F2C59] text-white p-4">
+            <div class="text-xs text-amber-300 font-bold uppercase tracking-wider mb-1">Área que acompaña</div>
+            <div class="text-sm font-semibold">${l.area}</div>
+          </div>
+
+          <div class="rounded-xl border border-slate-200 bg-slate-50 p-4 space-y-2 text-xs">
+            <div><span class="text-slate-500">Estado ministerial:</span> <strong class="text-slate-900">${l.status}</strong></div>
+            <div><span class="text-slate-500">Vigencia en el cargo:</span> <strong class="text-slate-900">Desde ${l.since}</strong></div>
+            <div><span class="text-slate-500">Contacto directo:</span> <strong class="text-slate-900">${l.phone} · ${l.email}</strong></div>
+          </div>
+
+          ${l.districtRole && l.districtRole !== 'N/A' ? `
+            <div class="rounded-xl border border-amber-200 bg-amber-50/70 p-4">
+              <div class="text-[11px] font-bold uppercase tracking-wider text-amber-800 mb-1">Responsabilidad Distrital / Nacional</div>
+              <p class="text-xs text-slate-700 leading-relaxed">${l.districtRole}</p>
+            </div>
+          ` : ''}
+
+          <div>
+            <h4 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">Trayectoria y Servicio</h4>
+            <ul class="space-y-2">
+              ${l.trajectory.map(t => `
+                <li class="flex items-start gap-2.5 text-sm text-slate-700 bg-white border border-slate-200 rounded-xl p-3">
+                  <i class="fa-solid fa-circle-check text-emerald-600 mt-0.5"></i>
+                  <span>${t}</span>
+                </li>
+              `).join('')}
+            </ul>
+          </div>
+        `
+      );
+    }
+
+    // -------------------------------------------------------------------------
+    // MÓDULO 4: DISCIPULADO Y BAUTISMOS (Adaptado de Procesos de ordenación)
+    // -------------------------------------------------------------------------
+    function renderDiscipulado() {
+      const totalCandidates = state.discipleship.length;
+      const readyCount = state.discipleship.filter(d => d.stage === 'Listo para Bautismo').length;
+      const mentorsCount = new Set(state.discipleship.map(d => d.mentor)).size;
+
+      return `
+        <div class="fade-in">
+          ${renderPageHeader(
+            'Discipulado y bautismos',
+            'Todos los hermanos en preparación hacia el bautismo o membresía activa en un solo cuadro: en qué etapa van, quién es su mentor asignado y fecha de último informe.',
+            `<button onclick="openNewCandidateModal()" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#0F2C59] hover:bg-[#102A43] text-white text-sm font-semibold shadow-sm transition">
+              <i class="fa-solid fa-plus text-amber-400"></i>
+              <span>Agregar candidato</span>
+            </button>`
+          )}
+
+          <!-- KPIs de Discipulado -->
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
+            <div class="bg-white rounded-2xl border border-slate-200 p-5">
+              <div class="text-3xl font-extrabold text-slate-900">${totalCandidates}</div>
+              <div class="text-sm font-semibold text-slate-700 mt-1">hermanos en preparación</div>
+              <div class="text-xs text-slate-500">En camino al bautismo o membresía</div>
+            </div>
+            <div class="bg-white rounded-2xl border border-slate-200 p-5">
+              <div class="text-3xl font-extrabold text-slate-900">${mentorsCount}</div>
+              <div class="text-sm font-semibold text-slate-700 mt-1">discipuladores activos</div>
+              <div class="text-xs text-slate-500">Líderes acompañando procesos</div>
+            </div>
+            <div class="bg-white rounded-2xl border border-slate-200 p-5">
+              <div class="text-3xl font-extrabold text-emerald-600">${readyCount}</div>
+              <div class="text-sm font-semibold text-slate-700 mt-1">listos para bautismo</div>
+              <div class="text-xs text-slate-500">Ceremonia: 20 de diciembre 2026</div>
+            </div>
+          </div>
+
+          <!-- Tabla Cuadro Único -->
+          <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-2xs">
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse">
+                <thead>
+                  <tr class="border-b border-slate-200 bg-slate-50/80 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                    <th class="py-3.5 px-4">Candidato</th>
+                    <th class="py-3.5 px-4">Sector</th>
+                    <th class="py-3.5 px-4">Etapa actual</th>
+                    <th class="py-3.5 px-4">Tiempo</th>
+                    <th class="py-3.5 px-4">Mentor / Discipulador</th>
+                    <th class="py-3.5 px-4">Último informe</th>
+                    <th class="py-3.5 px-4 text-right">Acción</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100 text-sm">
+                  ${state.discipleship.map(d => `
+                    <tr class="hover:bg-slate-50 transition">
+                      <td class="py-3.5 px-4 font-bold text-slate-900">${d.name}</td>
+                      <td class="py-3.5 px-4 text-slate-600">${d.sector}</td>
+                      <td class="py-3.5 px-4">
+                        ${renderStageBadge(d.stage)}
+                      </td>
+                      <td class="py-3.5 px-4 text-slate-600">${d.timeInStage}</td>
+                      <td class="py-3.5 px-4 font-medium text-slate-800">${d.mentor}</td>
+                      <td class="py-3.5 px-4 text-xs text-slate-500">${d.lastReport}</td>
+                      <td class="py-3.5 px-4 text-right">
+                        <button onclick="advanceDiscipleshipStage('${d.id}')" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-[#0F2C59] hover:text-white text-xs font-semibold text-slate-700 transition" title="Avanzar etapa">
+                          Avanzar etapa
+                        </button>
+                      </td>
+                    </tr>
+                  `).join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderStageBadge(stage) {
+      if (stage === 'Listo para Bautismo') {
+        return `<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200">Listo para Bautismo</span>`;
+      }
+      if (stage === 'Entrevista Pastoral') {
+        return `<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-50 text-amber-800 border border-amber-200">Entrevista Pastoral</span>`;
+      }
+      return `<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-blue-50 text-[#0F2C59] border border-blue-200">Clases de Fundamentos</span>`;
+    }
+
+    function advanceDiscipleshipStage(id) {
+      const item = state.discipleship.find(d => d.id === id);
+      if (!item) return;
+      const stages = ['Clases de Fundamentos', 'Entrevista Pastoral', 'Listo para Bautismo'];
+      const currentIdx = stages.indexOf(item.stage);
+      if (currentIdx < stages.length - 1) {
+        item.stage = stages[currentIdx + 1];
+        item.lastReport = 'Hoy (Actualizado)';
+        saveState();
+        renderCurrentView();
+        showToast(`${item.name} avanzó a: ${item.stage}`);
+      } else {
+        showToast(`${item.name} ya está en la etapa final (Listo para Bautismo).`, 'info');
+      }
+    }
+
+    function openNewCandidateModal() {
+      openModal(
+        'Agregar candidato a discipulado / bautismo',
+        `
+          <form onsubmit="handleAddCandidate(event)" class="space-y-4">
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Nombre del hermano/a *</label>
+              <input type="text" name="name" required placeholder="Ej. Catalina Morales" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-[#0F2C59]" />
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Sector</label>
+                <select name="sector" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm bg-white">
+                  ${state.sectors.map(s => `<option value="${s.name}">${s.name}</option>`).join('')}
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Etapa inicial</label>
+                <select name="stage" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm bg-white">
+                  <option value="Clases de Fundamentos">Clases de Fundamentos</option>
+                  <option value="Entrevista Pastoral">Entrevista Pastoral</option>
+                  <option value="Listo para Bautismo">Listo para Bautismo</option>
+                </select>
+              </div>
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Mentor / Discipulador asignado *</label>
+              <input type="text" name="mentor" required value="Pr. Erwin Bórquez Cea" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm" />
+            </div>
+            <div class="flex justify-end gap-2 pt-2">
+              <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl border border-slate-200 text-sm font-semibold text-slate-600">Cancelar</button>
+              <button type="submit" class="px-4 py-2 rounded-xl bg-[#0F2C59] text-white text-sm font-semibold">Guardar candidato</button>
+            </div>
+          </form>
+        `
+      );
+    }
+
+    function handleAddCandidate(e) {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      state.discipleship.unshift({
+        id: 'd-' + Date.now(),
+        name: fd.get('name'),
+        sector: fd.get('sector'),
+        stage: fd.get('stage'),
+        timeInStage: 'Recién ingresado',
+        mentor: fd.get('mentor'),
+        lastReport: 'Diciembre de 2026',
+        notes: 'Registrado en seguimiento de discipulado.'
+      });
+      saveState();
+      closeModal();
+      renderCurrentView();
+      showToast('Candidato agregado al cuadro de discipulado.');
+    }
+
+    // -------------------------------------------------------------------------
+    // MÓDULO 5: CONSISTORIO Y DIRECTIVA (Adaptado de Comité de Distrito)
+    // -------------------------------------------------------------------------
+    function renderConsistorio() {
+      return `
+        <div class="fade-in">
+          ${renderPageHeader(
+            'Consistorio y directiva',
+            'Integrantes del Consistorio en ejercicio de la Iglesia Alianza Cristiana y Misionera de Reñaca (Período 2025 – 2027), sus áreas de responsabilidad y permisos en la herramienta.'
+          )}
+
+          <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 mb-6">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-4 mb-5 border-b border-slate-100">
+              <div>
+                <h3 class="text-base font-bold text-slate-900">Consistorio ACyM Reñaca · Período en ejercicio</h3>
+                <p class="text-xs text-slate-500">Cada integrante ingresa con su propia cuenta personal y permisos diferenciados por cargo.</p>
+              </div>
+              <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-blue-50 text-[#0F2C59] text-xs font-bold">
+                <i class="fa-solid fa-shield-halved text-amber-600"></i> 6 Oficiales activos
+              </span>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+              ${state.consistory.map((c, idx) => `
+                <div class="rounded-2xl border ${idx === 0 ? 'border-amber-400 bg-amber-50/30' : 'border-slate-200 bg-slate-50/50'} p-5 flex flex-col justify-between">
+                  <div>
+                    <div class="text-[11px] font-bold uppercase tracking-wider ${idx === 0 ? 'text-amber-700' : 'text-slate-500'} mb-1">
+                      ${c.role}
+                    </div>
+                    <div class="text-base font-extrabold text-slate-900 mb-0.5">${c.name}</div>
+                    <div class="text-xs text-slate-500 mb-3">${c.sector}</div>
+                    <p class="text-xs text-slate-600 leading-relaxed mb-4">${c.responsibility}</p>
+                  </div>
+                  <div class="pt-3 border-t border-slate-200/80 text-[11px] font-medium text-[#0F2C59] flex items-center gap-1.5">
+                    <i class="fa-solid fa-key text-amber-600"></i>
+                    <span>${c.permissions}</span>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // -------------------------------------------------------------------------
+    // MÓDULO 6: ACUERDOS DEL CONSISTORIO
+    // -------------------------------------------------------------------------
+    let agreementCategoryFilter = 'Todas';
+    let agreementYearFilter = 'Todos';
+
+    function renderAcuerdos() {
+      const categories = ['Todas', 'Actividades', 'Ayuda Social / Diaconía', 'Membresía', 'Educación Cristiana', 'Infraestructura'];
+      const years = ['Todos', '2026', '2025'];
+
+      const filtered = state.agreements.filter(a => {
+        const matchCat = agreementCategoryFilter === 'Todas' || a.category === agreementCategoryFilter;
+        const matchYear = agreementYearFilter === 'Todos' || a.year === agreementYearFilter;
+        return matchCat && matchYear;
+      });
+
+      return `
+        <div class="fade-in">
+          ${renderPageHeader(
+            'Acuerdos del Consistorio',
+            'Los acuerdos de las sesiones del Consistorio quedan consignados por fecha y materia, para consultarlos rápidamente al tomar decisiones.',
+            `<button onclick="openNewAgreementModal()" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#0F2C59] hover:bg-[#102A43] text-white text-sm font-semibold shadow-sm transition">
+              <i class="fa-solid fa-plus text-amber-400"></i>
+              <span>Registrar acuerdo</span>
+            </button>`
+          )}
+
+          <!-- Filtros superiores estilo Kingdom Keeper -->
+          <div class="flex flex-wrap items-center gap-3 mb-5">
+            <select onchange="setAgreementCategory(this.value)" class="px-3.5 py-2 rounded-xl border border-slate-200 bg-white text-sm font-medium text-slate-700 focus:outline-none focus:border-[#0F2C59]">
+              ${categories.map(c => `<option value="${c}" ${agreementCategoryFilter === c ? 'selected' : ''}>${c === 'Todas' ? 'Todas las materias' : c}</option>`).join('')}
+            </select>
+
+            <select onchange="setAgreementYear(this.value)" class="px-3.5 py-2 rounded-xl border border-slate-200 bg-white text-sm font-medium text-slate-700 focus:outline-none focus:border-[#0F2C59]">
+              ${years.map(y => `<option value="${y}" ${agreementYearFilter === y ? 'selected' : ''}>${y === 'Todos' ? 'Todos los años' : y}</option>`).join('')}
+            </select>
+
+            <span class="text-xs font-semibold text-slate-500 ml-1">${filtered.length} acuerdos consignados</span>
+          </div>
+
+          <!-- Lista de Acuerdos -->
+          <div class="bg-white rounded-2xl border border-slate-200 divide-y divide-slate-100 shadow-2xs">
+            ${filtered.length === 0 ? `
+              <div class="p-8 text-center text-sm text-slate-500">No hay acuerdos registrados para este filtro.</div>
+            ` : filtered.map(a => `
+              <div class="p-5 flex flex-col sm:flex-row sm:items-start gap-3 sm:gap-6 hover:bg-slate-50/70 transition">
+                <div class="w-44 shrink-0 text-xs font-semibold text-slate-500 pt-0.5">
+                  ${a.date}
+                </div>
+                <div class="flex-1">
+                  <div class="mb-1.5">
+                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-50 text-amber-900 border border-amber-200">
+                      ${a.category}
+                    </span>
+                  </div>
+                  <p class="text-sm text-slate-800 leading-relaxed">${a.text}</p>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function setAgreementCategory(val) {
+      agreementCategoryFilter = val;
+      renderCurrentView();
+    }
+
+    function setAgreementYear(val) {
+      agreementYearFilter = val;
+      renderCurrentView();
+    }
+
+    function openNewAgreementModal() {
+      openModal(
+        'Registrar acuerdo del Consistorio',
+        `
+          <form onsubmit="handleAddAgreement(event)" class="space-y-4">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Fecha de sesión *</label>
+                <input type="text" name="date" required value="9 de diciembre de 2026" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Materia *</label>
+                <select name="category" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm bg-white">
+                  <option value="Actividades">Actividades</option>
+                  <option value="Ayuda Social / Diaconía">Ayuda Social / Diaconía</option>
+                  <option value="Membresía">Membresía</option>
+                  <option value="Educación Cristiana">Educación Cristiana</option>
+                  <option value="Infraestructura">Infraestructura</option>
+                </select>
+              </div>
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Texto del acuerdo *</label>
+              <textarea name="text" rows="3" required placeholder="Redacte el acuerdo tomado por el Consistorio..." class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-[#0F2C59]"></textarea>
+            </div>
+            <div class="flex justify-end gap-2 pt-2">
+              <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl border border-slate-200 text-sm font-semibold text-slate-600">Cancelar</button>
+              <button type="submit" class="px-4 py-2 rounded-xl bg-[#0F2C59] text-white text-sm font-semibold">Consignar acuerdo</button>
+            </div>
+          </form>
+        `
+      );
+    }
+
+    function handleAddAgreement(e) {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      const dateStr = fd.get('date');
+      const yearMatch = dateStr.match(/20\d{2}/);
+      state.agreements.unshift({
+        id: 'ac-' + Date.now(),
+        date: dateStr,
+        year: yearMatch ? yearMatch[0] : '2026',
+        category: fd.get('category'),
+        text: fd.get('text')
+      });
+      saveState();
+      closeModal();
+      renderCurrentView();
+      showToast('Acuerdo consignado en el libro del Consistorio.');
+    }
+
+    // -------------------------------------------------------------------------
+    // MÓDULO 7: ACTIVIDADES Y CALENDARIO (CON VISTA MEMORIA ANUAL)
+    // -------------------------------------------------------------------------
+    let selectedActivityYear = '2026';
+
+    function renderActividades() {
+      const years = Object.keys(state.activitiesByYear).sort((a, b) => b.localeCompare(a));
+      const activities = state.activitiesByYear[selectedActivityYear] || [];
+
+      return `
+        <div class="fade-in">
+          ${renderPageHeader(
+            'Actividades y calendario',
+            'Registro cronológico por año de cultos unidos, campamentos, jornadas y aniversarios en Reñaca. Sirve de base directa para redactar la Memoria Anual de la iglesia.',
+            `
+              <button onclick="window.print()" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-sm font-semibold transition">
+                <i class="fa-solid fa-print text-slate-500"></i>
+                <span>Ver / Imprimir Memoria ${selectedActivityYear}</span>
+              </button>
+              <button onclick="openNewActivityModal()" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#0F2C59] hover:bg-[#102A43] text-white text-sm font-semibold shadow-sm transition">
+                <i class="fa-solid fa-plus text-amber-400"></i>
+                <span>Añadir actividad</span>
+              </button>
+            `
+          )}
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <!-- Selector lateral de años (estilo Kingdom Keeper pág. 11) -->
+            <div class="lg:col-span-3 space-y-2 no-print">
+              <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400 px-2 mb-1">Años registrados</div>
+              ${years.map(y => {
+                const active = selectedActivityYear === y;
+                const count = (state.activitiesByYear[y] || []).length;
+                return `
+                  <button onclick="setActivityYear('${y}')" class="w-full flex items-center justify-between px-4 py-3 rounded-xl border text-sm font-bold transition ${active ? 'bg-[#0F2C59] text-white border-[#0F2C59] shadow-sm' : 'bg-white text-slate-700 border-slate-200 hover:border-slate-300'}">
+                    <span>${y}</span>
+                    <span class="text-xs font-medium ${active ? 'text-amber-300' : 'text-slate-400'}">${count} actividades</span>
+                  </button>
+                `;
+              }).join('')}
+            </div>
+
+            <!-- Contenido de Memoria del Año (Área imprimible) -->
+            <div id="print-area" class="lg:col-span-9 bg-white rounded-2xl border border-slate-200 p-6 shadow-2xs">
+              <div class="border-b border-slate-200 pb-4 mb-5 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <div>
+                  <span class="text-[11px] font-bold uppercase tracking-wider text-amber-700">Iglesia Alianza Cristiana y Misionera de Reñaca</span>
+                  <h3 class="text-xl font-extrabold text-slate-900">Memoria de Actividades ${selectedActivityYear}</h3>
+                </div>
+                <span class="text-xs text-slate-500">Pr. Erwin Bórquez Cea · Viña del Mar</span>
+              </div>
+
+              <div class="space-y-5">
+                ${activities.map(act => `
+                  <div class="rounded-xl border border-slate-200 bg-slate-50/50 p-4 sm:p-5">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">
+                      <span class="text-xs font-bold text-[#0F2C59] bg-blue-50 border border-blue-200 px-2.5 py-0.5 rounded-full">
+                        ${act.category}
+                      </span>
+                      <span class="text-xs font-semibold text-slate-500">
+                        <i class="fa-regular fa-calendar mr-1"></i>${act.date}
+                      </span>
+                    </div>
+                    <h4 class="text-base font-bold text-slate-900 mb-1">${act.title}</h4>
+                    <p class="text-sm text-slate-600 leading-relaxed mb-3">${act.description}</p>
+                    <div class="flex flex-wrap items-center gap-4 text-xs text-slate-500 pt-2 border-t border-slate-200/70">
+                      <span><strong class="text-slate-700">Expositor / Responsable:</strong> ${act.speaker}</span>
+                      <span><strong class="text-slate-700">Asistencia:</strong> ${act.attendance} personas</span>
+                    </div>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function setActivityYear(y) {
+      selectedActivityYear = y;
+      renderCurrentView();
+    }
+
+    function openNewActivityModal() {
+      openModal(
+        `Añadir actividad al año ${selectedActivityYear}`,
+        `
+          <form onsubmit="handleAddActivity(event)" class="space-y-4">
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Título de la actividad *</label>
+              <input type="text" name="title" required placeholder="Ej. Vigilia Congregacional de Fin de Año" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm" />
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Fecha *</label>
+                <input type="text" name="date" required placeholder="Ej. Viernes 18 de diciembre de 2026" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Categoría</label>
+                <select name="category" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm bg-white">
+                  <option value="Culto Especial">Culto Especial</option>
+                  <option value="Educación Cristiana">Educación Cristiana</option>
+                  <option value="Convivencia y Retiro">Convivencia y Retiro</option>
+                  <option value="Diaconía y Servicio">Diaconía y Servicio</option>
+                  <option value="Evento Distrital">Evento Distrital</option>
+                </select>
+              </div>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Expositor / Responsable</label>
+                <input type="text" name="speaker" value="Pr. Erwin Bórquez Cea" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Asistencia estimada</label>
+                <input type="number" name="attendance" value="85" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm" />
+              </div>
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Reseña para la Memoria *</label>
+              <textarea name="description" rows="3" required placeholder="Breve descripción de lo realizado..." class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm"></textarea>
+            </div>
+            <div class="flex justify-end gap-2 pt-2">
+              <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl border border-slate-200 text-sm font-semibold text-slate-600">Cancelar</button>
+              <button type="submit" class="px-4 py-2 rounded-xl bg-[#0F2C59] text-white text-sm font-semibold">Guardar actividad</button>
+            </div>
+          </form>
+        `
+      );
+    }
+
+    function handleAddActivity(e) {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      if (!state.activitiesByYear[selectedActivityYear]) {
+        state.activitiesByYear[selectedActivityYear] = [];
+      }
+      state.activitiesByYear[selectedActivityYear].unshift({
+        id: 'act-' + Date.now(),
+        title: fd.get('title'),
+        date: fd.get('date'),
+        category: fd.get('category'),
+        speaker: fd.get('speaker'),
+        attendance: Number(fd.get('attendance')) || 0,
+        description: fd.get('description')
+      });
+      saveState();
+      closeModal();
+      renderCurrentView();
+      showToast(`Actividad añadida a la memoria ${selectedActivityYear}.`);
+    }
+
+    // -------------------------------------------------------------------------
+    // MÓDULO 8: TESORERÍA Y AYUDA SOCIAL (Adaptado de Tesorería distrital)
+    // -------------------------------------------------------------------------
+    let selectedTreasuryTab = 'ayuda_social';
+
+    function renderTesoreria() {
+      const tabs = [
+        { id: 'ayuda_social', label: 'Ayuda Social / Diaconía' },
+        { id: 'misiones', label: 'Misiones y Ofrendas Especiales' },
+        { id: 'becas', label: 'Becas / Apoyo Estudiantes' }
+      ];
+
+      const records = state.treasuryRecords.filter(r => r.tab === selectedTreasuryTab);
+      const totalDelivered = records.reduce((acc, r) => acc + r.amount, 0);
+      const totalPendingReturn = records.reduce((acc, r) => acc + (r.pendingReturn || 0), 0);
+      const beneficiariesCount = records.length;
+
+      return `
+        <div class="fade-in">
+          ${renderPageHeader(
+            'Tesorería y ayuda social',
+            'Registro de gestión de las ayudas solidarias, envíos misioneros y becas de la congregación. No reemplaza la contabilidad: es el historial que el Consistorio consulta antes de decidir una ayuda.',
+            `<button onclick="openNewTreasuryModal()" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#0F2C59] hover:bg-[#102A43] text-white text-sm font-semibold shadow-sm transition">
+              <i class="fa-solid fa-plus text-amber-400"></i>
+              <span>Registrar ayuda</span>
+            </button>`
+          )}
+
+          <!-- Sub-pestañas -->
+          <div class="flex flex-wrap items-center gap-2 mb-6">
+            ${tabs.map(t => {
+              const active = selectedTreasuryTab === t.id;
+              return `
+                <button onclick="setTreasuryTab('${t.id}')" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold border transition ${active ? 'bg-[#0F2C59] text-white border-[#0F2C59]' : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'}">
+                  ${t.label}
+                </button>
+              `;
+            }).join('')}
+          </div>
+
+          <!-- KPIs de Tesorería -->
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
+            <div class="bg-white rounded-2xl border border-slate-200 p-5">
+              <div class="text-2xl sm:text-3xl font-extrabold text-slate-900">${formatCLP(totalDelivered)}</div>
+              <div class="text-xs sm:text-sm font-medium text-slate-500 mt-1">entregado en esta categoría</div>
+            </div>
+            <div class="bg-white rounded-2xl border border-slate-200 p-5">
+              <div class="text-2xl sm:text-3xl font-extrabold text-slate-900">${beneficiariesCount}</div>
+              <div class="text-xs sm:text-sm font-medium text-slate-500 mt-1">aportes / familias apoyadas</div>
+            </div>
+            <div class="bg-white rounded-2xl border border-slate-200 p-5">
+              <div class="text-2xl sm:text-3xl font-extrabold text-[#D97706]">${formatCLP(totalPendingReturn)}</div>
+              <div class="text-xs sm:text-sm font-medium text-slate-500 mt-1">de préstamos solidarios por devolver</div>
+            </div>
+          </div>
+
+          <!-- Tabla de Movimientos -->
+          <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-2xs">
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse">
+                <thead>
+                  <tr class="border-b border-slate-200 bg-slate-50/80 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                    <th class="py-3.5 px-4">Fecha</th>
+                    <th class="py-3.5 px-4">Familia / Destinatario</th>
+                    <th class="py-3.5 px-4">Tipo</th>
+                    <th class="py-3.5 px-4">Motivo</th>
+                    <th class="py-3.5 px-4">Monto</th>
+                    <th class="py-3.5 px-4 text-right">Estado / Devolución</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100 text-sm">
+                  ${records.map(r => `
+                    <tr class="hover:bg-slate-50 transition">
+                      <td class="py-3.5 px-4 text-xs text-slate-600 whitespace-nowrap">${r.date}</td>
+                      <td class="py-3.5 px-4 font-bold text-slate-900">${r.beneficiary}</td>
+                      <td class="py-3.5 px-4">
+                        <span class="inline-flex px-2.5 py-0.5 rounded-full text-xs font-semibold ${r.type.includes('Préstamo') ? 'bg-amber-50 text-amber-800 border border-amber-200' : 'bg-blue-50 text-[#0F2C59] border border-blue-200'}">
+                          ${r.type}
+                        </span>
+                      </td>
+                      <td class="py-3.5 px-4 text-slate-600">${r.reason}</td>
+                      <td class="py-3.5 px-4 font-bold text-slate-900 whitespace-nowrap">${formatCLP(r.amount)}</td>
+                      <td class="py-3.5 px-4 text-right whitespace-nowrap">
+                        ${r.pendingReturn > 0
+                          ? `<span class="inline-flex px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-100 text-amber-900 border border-amber-300">${r.status}</span>`
+                          : `<span class="inline-flex px-2.5 py-0.5 rounded-full text-xs font-semibold ${r.status === 'Pagado' ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'text-slate-500'}">${r.status}</span>`
+                        }
+                      </td>
+                    </tr>
+                  `).join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function setTreasuryTab(tabId) {
+      selectedTreasuryTab = tabId;
+      renderCurrentView();
+    }
+
+    function openNewTreasuryModal() {
+      openModal(
+        'Registrar ayuda económica o aporte',
+        `
+          <form onsubmit="handleAddTreasury(event)" class="space-y-4">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Categoría *</label>
+                <select name="tab" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm bg-white">
+                  <option value="ayuda_social" ${selectedTreasuryTab === 'ayuda_social' ? 'selected' : ''}>Ayuda Social / Diaconía</option>
+                  <option value="misiones" ${selectedTreasuryTab === 'misiones' ? 'selected' : ''}>Misiones y Ofrendas</option>
+                  <option value="becas" ${selectedTreasuryTab === 'becas' ? 'selected' : ''}>Becas / Estudiantes</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Tipo de entrega *</label>
+                <select name="type" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm bg-white">
+                  <option value="Aporte">Aporte (No se devuelve)</option>
+                  <option value="Préstamo solidario">Préstamo solidario</option>
+                  <option value="Ofrenda Misionera">Ofrenda Misionera</option>
+                  <option value="Beca Estudio">Beca Estudio</option>
+                </select>
+              </div>
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Familia o destinatario *</label>
+              <input type="text" name="beneficiary" required placeholder="Ej. Familia Pérez (Reñaca Alto)" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm" />
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Monto (CLP) *</label>
+                <input type="number" name="amount" required min="1000" step="1000" placeholder="150000" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Fecha *</label>
+                <input type="text" name="date" required value="9 de diciembre de 2026" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm" />
+              </div>
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Motivo de la ayuda *</label>
+              <input type="text" name="reason" required placeholder="Ej. Apoyo solidario por emergencia médica" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm" />
+            </div>
+            <div class="flex justify-end gap-2 pt-2">
+              <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl border border-slate-200 text-sm font-semibold text-slate-600">Cancelar</button>
+              <button type="submit" class="px-4 py-2 rounded-xl bg-[#0F2C59] text-white text-sm font-semibold">Guardar registro</button>
+            </div>
+          </form>
+        `
+      );
+    }
+
+    function handleAddTreasury(e) {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      const type = fd.get('type');
+      const amount = Number(fd.get('amount')) || 0;
+      const isLoan = type === 'Préstamo solidario';
+      state.treasuryRecords.unshift({
+        id: 'tr-' + Date.now(),
+        tab: fd.get('tab'),
+        date: fd.get('date'),
+        beneficiary: fd.get('beneficiary'),
+        type: type,
+        reason: fd.get('reason'),
+        amount: amount,
+        pendingReturn: isLoan ? amount : 0,
+        status: isLoan ? `Faltan ${formatCLP(amount)}` : 'No se devuelve'
+      });
+      selectedTreasuryTab = fd.get('tab');
+      saveState();
+      closeModal();
+      renderCurrentView();
+      showToast('Registro guardado en Tesorería y Ayuda Social.');
+    }
+
+    // -------------------------------------------------------------------------
+    // MÓDULO 9: EDUCACIÓN CRISTIANA Y ESCUELA DOMINICAL
+    // -------------------------------------------------------------------------
+    let selectedEduTab = 'cursos';
+
+    function renderEducacion() {
+      return `
+        <div class="fade-in">
+          ${renderPageHeader(
+            'Educación Cristiana y Escuela Dominical',
+            'Registro de gestión de formación bíblica en ACyM Reñaca: cursos de discipulado por nivel, asistencia de alumnos y clases de Escuela Dominical por edades.'
+          )}
+
+          <!-- Sub-pestañas -->
+          <div class="flex flex-wrap items-center gap-2 mb-6">
+            <button onclick="setEduTab('cursos')" class="px-4 py-2 rounded-xl text-sm font-semibold border transition ${selectedEduTab === 'cursos' ? 'bg-[#0F2C59] text-white border-[#0F2C59]' : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'}">
+              <i class="fa-solid fa-graduation-cap mr-1.5"></i>Cursos y Talleres de Discipulado
+            </button>
+            <button onclick="setEduTab('escuela')" class="px-4 py-2 rounded-xl text-sm font-semibold border transition ${selectedEduTab === 'escuela' ? 'bg-[#0F2C59] text-white border-[#0F2C59]' : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'}">
+              <i class="fa-solid fa-children mr-1.5"></i>Escuela Dominical por Edades
+            </button>
+          </div>
+
+          ${selectedEduTab === 'cursos' ? `
+            <div class="space-y-6">
+              ${state.courses.map(course => `
+                <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-2xs">
+                  <div class="flex flex-col md:flex-row md:items-center justify-between gap-2 pb-4 mb-4 border-b border-slate-100">
+                    <div>
+                      <span class="text-xs font-bold text-amber-700 uppercase tracking-wider">${course.semester}</span>
+                      <h3 class="text-lg font-extrabold text-slate-900">${course.title}</h3>
+                      <p class="text-xs text-slate-500 mt-0.5">Profesor/a: <strong class="text-slate-700">${course.teacher}</strong> · ${course.schedule}</p>
+                    </div>
+                    <span class="px-3 py-1 rounded-full bg-blue-50 text-[#0F2C59] text-xs font-bold self-start md:self-center">
+                      ${course.students.length} inscritos
+                    </span>
+                  </div>
+
+                  <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse text-sm">
+                      <thead>
+                        <tr class="border-b border-slate-200 text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                          <th class="py-2.5 px-3">Estudiante</th>
+                          <th class="py-2.5 px-3">Sector</th>
+                          <th class="py-2.5 px-3 text-right">Estado del curso</th>
+                        </tr>
+                      </thead>
+                      <tbody class="divide-y divide-slate-100">
+                        ${course.students.map((st, idx) => `
+                          <tr class="hover:bg-slate-50">
+                            <td class="py-2.5 px-3 font-semibold text-slate-800">${st.name}</td>
+                            <td class="py-2.5 px-3 text-slate-500 text-xs">${st.sector}</td>
+                            <td class="py-2.5 px-3 text-right">
+                              <button onclick="toggleStudentCourseStatus('${course.id}', ${idx})" class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold cursor-pointer transition ${st.status === 'Completó' ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-amber-50 text-amber-800 border border-amber-200'}">
+                                ${st.status}
+                              </button>
+                            </td>
+                          </tr>
+                        `).join('')}
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          ` : `
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+              ${state.sundaySchoolClasses.map(cls => `
+                <div class="bg-white rounded-2xl border border-slate-200 p-5 flex flex-col justify-between hover:border-blue-300 transition">
+                  <div>
+                    <div class="flex items-center justify-between mb-2">
+                      <span class="px-2.5 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200 text-xs font-bold">
+                        ${cls.room}
+                      </span>
+                      <span class="text-xs font-bold text-[#0F2C59]">~${cls.avgAttendance} alumnos/dom</span>
+                    </div>
+                    <h3 class="text-base font-extrabold text-slate-900 mb-1">${cls.ageGroup}</h3>
+                    <p class="text-xs text-slate-600 mb-3"><strong>Maestros:</strong> ${cls.teachers}</p>
+                  </div>
+                  <div class="pt-3 border-t border-slate-100 text-xs text-slate-500">
+                    <span class="font-semibold text-slate-700">Material:</span> ${cls.curriculum}
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          `}
+        </div>
+      `;
+    }
+
+    function setEduTab(tab) {
+      selectedEduTab = tab;
+      renderCurrentView();
+    }
+
+    function toggleStudentCourseStatus(courseId, studentIdx) {
+      const course = state.courses.find(c => c.id === courseId);
+      if (!course) return;
+      const st = course.students[studentIdx];
+      st.status = st.status === 'Completó' ? 'En curso' : 'Completó';
+      saveState();
+      renderCurrentView();
+      showToast(`Estado actualizado para ${st.name}: ${st.status}`);
+    }
+
+    // -------------------------------------------------------------------------
+    // MÓDULO 10: COMUNICACIONES Y REDES (Inspirado en Parte 2 de Propuesta)
+    // -------------------------------------------------------------------------
+    function renderRedes() {
+      return `
+        <div class="fade-in">
+          ${renderPageHeader(
+            'Comunicaciones y redes sociales',
+            'Planificación semanal de Instagram, Facebook y difusión por WhatsApp de ACyM Reñaca. Copia textos listos para publicar y coordina campañas de eventos.',
+            `<button onclick="openNewSocialPostModal()" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#0F2C59] hover:bg-[#102A43] text-white text-sm font-semibold shadow-sm transition">
+              <i class="fa-solid fa-plus text-amber-400"></i>
+              <span>Nueva pieza / aviso</span>
+            </button>`
+          )}
+
+          <!-- Resumen de canales oficiales -->
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
+            <div class="bg-white rounded-2xl border border-slate-200 p-4 flex items-center gap-3.5">
+              <div class="w-10 h-10 rounded-xl bg-pink-50 text-pink-600 flex items-center justify-center text-lg shrink-0">
+                <i class="fa-brands fa-instagram"></i>
+              </div>
+              <div>
+                <div class="text-xs font-bold text-slate-400 uppercase">Instagram Oficial</div>
+                <div class="text-sm font-extrabold text-slate-900">@acym.renaca</div>
+                <div class="text-[11px] text-emerald-600 font-semibold">Enlazado con Facebook</div>
+              </div>
+            </div>
+
+            <div class="bg-white rounded-2xl border border-slate-200 p-4 flex items-center gap-3.5">
+              <div class="w-10 h-10 rounded-xl bg-blue-50 text-blue-700 flex items-center justify-center text-lg shrink-0">
+                <i class="fa-brands fa-facebook"></i>
+              </div>
+              <div>
+                <div class="text-xs font-bold text-slate-400 uppercase">Página de Facebook</div>
+                <div class="text-sm font-extrabold text-slate-900">Iglesia ACyM Reñaca</div>
+                <div class="text-[11px] text-slate-500">2 publicaciones por semana</div>
+              </div>
+            </div>
+
+            <div class="bg-white rounded-2xl border border-slate-200 p-4 flex items-center gap-3.5">
+              <div class="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-lg shrink-0">
+                <i class="fa-brands fa-whatsapp"></i>
+              </div>
+              <div>
+                <div class="text-xs font-bold text-slate-400 uppercase">Difusión Congregacional</div>
+                <div class="text-sm font-extrabold text-slate-900">Canal Informativo Reñaca</div>
+                <div class="text-[11px] text-slate-500">Afiches y avisos semanales</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Tarjetas de publicaciones programadas -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            ${state.socialPosts.map(post => `
+              <div class="bg-white rounded-2xl border border-slate-200 p-5 flex flex-col justify-between shadow-2xs">
+                <div>
+                  <div class="flex items-center justify-between gap-2 mb-2">
+                    <span class="text-[11px] font-bold uppercase tracking-wider text-amber-700 bg-amber-50 border border-amber-200 px-2.5 py-0.5 rounded-full">
+                      ${post.campaign}
+                    </span>
+                    <span class="text-xs font-semibold px-2.5 py-0.5 rounded-full ${post.status === 'Publicado' ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-700'}">
+                      ${post.status}
+                    </span>
+                  </div>
+                  <h3 class="text-base font-extrabold text-slate-900 mb-1">${post.title}</h3>
+                  <div class="text-xs text-slate-500 mb-3 flex items-center gap-3">
+                    <span><i class="fa-regular fa-clock mr-1"></i>${post.date}</span>
+                    <span><i class="fa-solid fa-share-nodes mr-1"></i>${post.platform}</span>
+                  </div>
+                  <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-700 leading-relaxed mb-4">
+                    ${post.copy}
+                  </div>
+                </div>
+                <div class="flex items-center justify-between pt-3 border-t border-slate-100">
+                  <button onclick="copyTextToClipboard(\`${post.copy.replace(/`/g, "'")}\`, 'Texto de publicación')" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#0F2C59] hover:bg-[#102A43] text-white text-xs font-semibold transition">
+                    <i class="fa-regular fa-copy text-amber-400"></i>
+                    <span>Copiar texto listo</span>
+                  </button>
+                  <button onclick="cycleSocialStatus('${post.id}')" class="text-xs font-semibold text-slate-500 hover:text-[#0F2C59]">
+                    Cambiar estado →
+                  </button>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function cycleSocialStatus(id) {
+      const post = state.socialPosts.find(p => p.id === id);
+      if (!post) return;
+      const order = ['Borrador', 'En diseño', 'Programado', 'Publicado'];
+      post.status = order[(order.indexOf(post.status) + 1) % order.length];
+      saveState();
+      renderCurrentView();
+      showToast(`Estado actualizado a: ${post.status}`);
+    }
+
+    function openNewSocialPostModal() {
+      openModal(
+        'Planificar nueva publicación o aviso',
+        `
+          <form onsubmit="handleAddSocialPost(event)" class="space-y-4">
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Título interno *</label>
+              <input type="text" name="title" required placeholder="Ej. Invitación Vigilia de Oración" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm" />
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Campaña / Evento</label>
+                <input type="text" name="campaign" value="Agenda Semanal" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Fecha / Horario</label>
+                <input type="text" name="date" required value="Jueves · 19:00 hrs" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm" />
+              </div>
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Texto para redes / WhatsApp *</label>
+              <textarea name="copy" rows="3" required placeholder="Escriba el mensaje listo para compartir..." class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm"></textarea>
+            </div>
+            <div class="flex justify-end gap-2 pt-2">
+              <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl border border-slate-200 text-sm font-semibold text-slate-600">Cancelar</button>
+              <button type="submit" class="px-4 py-2 rounded-xl bg-[#0F2C59] text-white text-sm font-semibold">Guardar pieza</button>
+            </div>
+          </form>
+        `
+      );
+    }
+
+    function handleAddSocialPost(e) {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      state.socialPosts.unshift({
+        id: 'sp-' + Date.now(),
+        title: fd.get('title'),
+        platform: 'Instagram + Facebook + WhatsApp',
+        date: fd.get('date'),
+        status: 'Programado',
+        campaign: fd.get('campaign'),
+        copy: fd.get('copy')
+      });
+      saveState();
+      closeModal();
+      renderCurrentView();
+      showToast('Publicación añadida al planificador de redes.');
+    }
+
+    // -------------------------------------------------------------------------
+    // ACCESO RÁPIDO DESDE INICIO O BARRA SUPERIOR
+    // -------------------------------------------------------------------------
+    function openQuickModal() {
+      openModal(
+        'Registro rápido · ACyM Reñaca',
+        `
+          <p class="text-xs text-slate-500 mb-4">Seleccione qué desea registrar en la plataforma del Consistorio:</p>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <button onclick="closeModal(); openNewMemberModal()" class="p-4 rounded-xl border border-slate-200 hover:border-[#0F2C59] hover:bg-blue-50/40 text-left transition">
+              <div class="w-8 h-8 rounded-lg bg-blue-50 text-[#0F2C59] flex items-center justify-center mb-2"><i class="fa-solid fa-user-plus"></i></div>
+              <div class="text-sm font-bold text-slate-900">Nuevo miembro / visita</div>
+              <div class="text-xs text-slate-500">Añadir a Membresía</div>
+            </button>
+            <button onclick="closeModal(); openNewAgreementModal()" class="p-4 rounded-xl border border-slate-200 hover:border-[#0F2C59] hover:bg-blue-50/40 text-left transition">
+              <div class="w-8 h-8 rounded-lg bg-amber-50 text-amber-700 flex items-center justify-center mb-2"><i class="fa-solid fa-file-signature"></i></div>
+              <div class="text-sm font-bold text-slate-900">Acuerdo Consistorio</div>
+              <div class="text-xs text-slate-500">Consignar resolución</div>
+            </button>
+            <button onclick="closeModal(); openNewTreasuryModal()" class="p-4 rounded-xl border border-slate-200 hover:border-[#0F2C59] hover:bg-blue-50/40 text-left transition">
+              <div class="w-8 h-8 rounded-lg bg-emerald-50 text-emerald-700 flex items-center justify-center mb-2"><i class="fa-solid fa-hand-holding-heart"></i></div>
+              <div class="text-sm font-bold text-slate-900">Ayuda social / aporte</div>
+              <div class="text-xs text-slate-500">Registrar en Tesorería</div>
+            </button>
+            <button onclick="closeModal(); openNewActivityModal()" class="p-4 rounded-xl border border-slate-200 hover:border-[#0F2C59] hover:bg-blue-50/40 text-left transition">
+              <div class="w-8 h-8 rounded-lg bg-indigo-50 text-indigo-700 flex items-center justify-center mb-2"><i class="fa-solid fa-calendar-plus"></i></div>
+              <div class="text-sm font-bold text-slate-900">Nueva actividad</div>
+              <div class="text-xs text-slate-500">Sumar a Memoria anual</div>
+            </button>
+          </div>
+        `
+      );
+    }
+
+    // =========================================================================
+    // 5. RENDERIZADOR PRINCIPAL Y ARRANQUE
+    // =========================================================================
+    function renderCurrentView() {
+      const container = document.getElementById('app-content');
+      if (!container) return;
+
+      updateSidebarBadges();
+
+      switch (state.currentTab) {
+        case 'inicio':
+          container.innerHTML = renderInicio();
+          break;
+        case 'membresia':
+          container.innerHTML = renderMembresia();
+          break;
+        case 'liderazgo':
+          container.innerHTML = renderLiderazgo();
+          break;
+        case 'discipulado':
+          container.innerHTML = renderDiscipulado();
+          break;
+        case 'consistorio':
+          container.innerHTML = renderConsistorio();
+          break;
+        case 'acuerdos':
+          container.innerHTML = renderAcuerdos();
+          break;
+        case 'actividades':
+          container.innerHTML = renderActividades();
+          break;
+        case 'tesoreria':
+          container.innerHTML = renderTesoreria();
+          break;
+        case 'educacion':
+          container.innerHTML = renderEducacion();
+          break;
+        case 'redes':
+          container.innerHTML = renderRedes();
+          break;
+        default:
+          container.innerHTML = renderInicio();
+      }
+    }
+
+    // Inicialización al cargar la página
+    window.addEventListener('DOMContentLoaded', () => {
+      renderCurrentView();
+    });
+  </script>
+</body>
+</html>
